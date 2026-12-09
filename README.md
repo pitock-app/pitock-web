@@ -13,7 +13,7 @@ _Pitock_ (from Piedmontese _pitòch_, "stingy") is a personal finance tool for p
 ![Playwright](https://img.shields.io/badge/e2e-Playwright-2EAD33?logo=playwright&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
-[Backend → `pitock-api`](https://github.com/pitock/pitock-api) · [Metrics ↓](#-metrics--how-they-are-computed)
+[Backend → `pitock-api`](https://github.com/pitock-app/pitock-api) · [Metrics ↓](#-metrics--how-they-are-computed)
 
 </div>
 
@@ -26,7 +26,7 @@ _Pitock_ (from Piedmontese _pitòch_, "stingy") is a personal finance tool for p
 >
 > I kept paper receipts in a drawer and had no idea how much I spent, where, and whether
 > the same product cost less in another shop. Instead of writing the app line by line, I used it
-> as a testbed: **two AI coding agents** (one for this web app, one for the [backend](https://github.com/pitock/pitock-api))
+> as a testbed: **two AI coding agents** (one for this web app, one for the [backend](https://github.com/pitock-app/pitock-api))
 > built the whole system in parallel, milestone by milestone, from a written specification.
 >
 > My role was the one of a tech lead: write the spec, define the acceptance criteria, review
@@ -88,7 +88,7 @@ Mocking is always off when `NEXT_PUBLIC_VERCEL_ENV=production`.
 
 ### Against the real backend
 
-1. Run [`pitock-api`](https://github.com/pitock/pitock-api) (locally on `:8787` or deployed).
+1. Run [`pitock-api`](https://github.com/pitock-app/pitock-api) (locally on `:8787` or deployed).
 2. Set `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 3. Refresh the typed client when the contract changes:
 
@@ -134,7 +134,7 @@ First run: `pnpm exec playwright install chromium`.
 All dashboard numbers come from `GET /v1/stats/dataset` of `pitock-api`: one row per receipt and
 one per line item in the period (the **facts**), downloaded in pages of 1000 receipts and merged
 (up to 50 pages; past that the dashboard says the period is truncated). Receipts arrive already dated in `Europe/Rome` and
-with harmonized merchant names (see the [API README](https://github.com/pitock/pitock-api#-server-side-metrics)).
+with harmonized merchant names (see the [API README](https://github.com/pitock-app/pitock-api#-server-side-metrics)).
 
 Everything below is computed **in the browser** (`src/features/dashboard/lib/`), so the store and
 category filters apply instantly to every chart. All money values are rounded to 2 decimals.
@@ -339,6 +339,21 @@ src/
 
 Dedicated Vercel project (framework Next.js, build `pnpm build`) with the variables above set for Preview and Production.
 Add the preview domains to the backend CORS regex (`ALLOWED_ORIGIN_REGEX`).
+
+---
+
+## 📚 Documentation
+
+Developer documentation lives in [`docs/`](./docs/README.md):
+
+- [Architecture](./docs/architecture.md) — folder layers, routing and route groups, `src/proxy.ts` (auth and CSP nonce)
+- [Pages and features](./docs/pages-and-features.md) — every route and feature module, upload pipeline, reconciliation, chat
+- [API client](./docs/api-client.md) — OpenAPI type generation, auth header and 401 handling, query keys, error mapping
+- [Mock mode](./docs/mock-mode.md) — MSW handlers, mock session and storage, simulated failures
+- [i18n and design](./docs/i18n-and-design.md) — Italian strings, bilingual landing copy, theme tokens, dark mode, accessibility
+- [Configuration](./docs/configuration.md) — environment variables and build-time guards
+- [Testing](./docs/testing.md) — Vitest, Playwright, axe-core, Lighthouse, CI
+- [Deployment](./docs/deployment.md) — Vercel, security headers and CSP, manifest, share target worker
 
 ---
 

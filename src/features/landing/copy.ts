@@ -48,7 +48,7 @@ const itCopy = {
     steps: [
       {
         title: "Scatta o carica",
-        text: "Foto dal telefono, PDF, file trascinati o condivisi da altre app. Anche tanti insieme, anche HEIC.",
+        text: "Foto dal telefono o dalla webcam, PDF e immagini trascinate. Anche tanti insieme, anche HEIC.",
       },
       {
         title: "L'IA legge",
@@ -140,7 +140,7 @@ const itCopy = {
       ],
       [
         "Su quali dispositivi?",
-        "Da qualsiasi browser, come web app installabile, e con l'app Android. Puoi condividere uno scontrino da altre app direttamente in Pitock.",
+        "Da qualsiasi browser, come web app installabile, e con l'app Android.",
       ],
     ],
   },
@@ -203,7 +203,7 @@ const enCopy: LandingCopy = {
     steps: [
       {
         title: "Snap or upload",
-        text: "Phone photos, PDFs, dropped files or files shared from other apps. Many at once, HEIC included.",
+        text: "Phone or webcam photos, dropped PDFs and images. Many at once, HEIC included.",
       },
       {
         title: "AI reads it",
@@ -293,10 +293,7 @@ const enCopy: LandingCopy = {
         "Does it work with any receipt?",
         "With photos, PDFs and images of receipts and invoices, even long ones or ones in several pieces. You can always add an expense by hand.",
       ],
-      [
-        "Which devices?",
-        "Any browser, as an installable web app, and with the Android app. You can share a receipt from other apps straight into Pitock.",
-      ],
+      ["Which devices?", "Any browser, as an installable web app, and with the Android app."],
     ],
   },
   cta: {
