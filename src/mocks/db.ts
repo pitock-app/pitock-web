@@ -1,3 +1,4 @@
+import { forgetMockReconciliation, resetMockReconciliation } from "./reconciliation";
 import type { components } from "@/lib/api/schema";
 import { MOCK_USER_ID } from "@/lib/auth/mock-session";
 import { forgetMockFile, mockFileUrl, resetMockFiles } from "@/lib/storage/mock-files";
@@ -70,6 +71,7 @@ export function resetMockDb() {
   usageByExtraction.clear();
   resetMockSettings();
   resetMockUsage();
+  resetMockReconciliation();
   resetMockFiles();
   Object.assign(mockTiming, DEFAULT_TIMING);
 }
@@ -83,6 +85,7 @@ export function deleteOwnerData(owner: string) {
   seededOwners.delete(owner);
   forgetMockSettings(owner);
   forgetMockUsage(owner);
+  forgetMockReconciliation(owner);
 }
 
 export function findReceipt(owner: string, id: string): MockReceipt | undefined {
@@ -265,6 +268,82 @@ export function addExtraction(entry: MockReceipt, extraction: Extraction) {
     ...entry.history.map((item) => (item.isCurrent ? { ...item, isCurrent: false } : item)),
   ];
   entry.extraction = extraction;
+}
+
+/** Evitabilità di una riga o dello scontrino (estrazione corrente); false se non esiste. */
+export function setMockAvoidability(
+  owner: string,
+  target: "item" | "receipt",
+  id: string,
+  value: Schemas["Avoidability"] | null,
+): boolean {
+  for (const entry of ownerReceipts(owner)) {
+    const extraction = entry.extraction;
+    if (!extraction) continue;
+    if (target === "receipt" && entry.receipt.id === id) {
+      replaceExtraction(entry, { ...extraction, avoidability: value });
+      return true;
+    }
+    if (target === "item" && extraction.items.some((item) => item.id === id)) {
+      const items = extraction.items.map((item) =>
+        item.id === id ? { ...item, avoidability: value } : item,
+      );
+      replaceExtraction(entry, { ...extraction, items });
+      return true;
+    }
+  }
+  return false;
+}
+
+/** Come `PATCH /v1/entries`: categoria di una riga, categoria o esercente dello scontrino. */
+export function patchMockEntry(
+  owner: string,
+  target: "item" | "receipt",
+  id: string,
+  patch: Schemas["EntryPatch"],
+): boolean {
+  for (const entry of ownerReceipts(owner)) {
+    const extraction = entry.extraction;
+    if (!extraction) continue;
+    if (target === "receipt" && entry.receipt.id === id) {
+      replaceExtraction(entry, {
+        ...extraction,
+        ...(patch.category && { category: patch.category }),
+        ...(patch.merchantName && {
+          merchantName: patch.merchantName,
+          merchantBrand: patch.merchantName,
+        }),
+        editedByUser: true,
+      });
+      return true;
+    }
+    if (target === "item" && extraction.items.some((item) => item.id === id)) {
+      const items = extraction.items.map((item) =>
+        item.id === id ? { ...item, category: patch.category ?? item.category } : item,
+      );
+      replaceExtraction(entry, { ...extraction, items });
+      return true;
+    }
+  }
+  return false;
+}
+
+/** Come `DELETE /v1/entries/item`: toglie la riga e ne sottrae l'importo dal totale. */
+export function deleteMockItem(owner: string, id: string): boolean {
+  for (const entry of ownerReceipts(owner)) {
+    const extraction = entry.extraction;
+    const item = extraction?.items.find((i) => i.id === id);
+    if (!extraction || !item) continue;
+    const amount = item.amount ?? (item.unitPrice ?? 0) * (item.quantity ?? 1);
+    replaceExtraction(entry, {
+      ...extraction,
+      items: extraction.items.filter((i) => i.id !== id),
+      total: extraction.total === null ? null : Math.round((extraction.total - amount) * 100) / 100,
+      editedByUser: true,
+    });
+    return true;
+  }
+  return false;
 }
 
 /** Sostituisce un'estrazione (es. dopo una correzione) mantenendo lo storico coerente. */

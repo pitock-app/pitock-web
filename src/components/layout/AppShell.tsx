@@ -14,8 +14,8 @@ type AppShellProps = {
   headerAccount?: ReactNode;
   /** Pulsante dell'assistente sotto la navigazione della sidebar (desktop). */
   sidebarChat?: ReactNode;
-  /** Pulsante dell'assistente nell'header (mobile). */
-  headerChat?: ReactNode;
+  /** Pulsante dell'assistente nella bottom nav (mobile). */
+  bottomChat?: ReactNode;
 };
 
 /** Shell dell'app: sidebar su desktop, header e bottom nav su mobile. */
@@ -24,7 +24,7 @@ export function AppShell({
   sidebarAccount,
   headerAccount,
   sidebarChat,
-  headerChat,
+  bottomChat,
 }: AppShellProps) {
   return (
     <div className="flex min-h-dvh">
@@ -44,7 +44,6 @@ export function AppShell({
             <Logo size={28} />
           </Link>
           <div className="flex min-w-0 items-center gap-1">
-            {headerChat}
             {headerAccount}
             <ThemeToggle />
           </div>
@@ -57,7 +56,7 @@ export function AppShell({
           {children}
         </main>
       </div>
-      <BottomNav />
+      <BottomNav chat={bottomChat} />
     </div>
   );
 }

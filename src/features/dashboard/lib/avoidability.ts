@@ -1,6 +1,10 @@
 import { avoidabilities } from "@/lib/api/enums";
+import type { components } from "@/lib/api/schema";
 import type { CategoryLine } from "./dataset";
+import { BANK_PREFIX } from "./bank-facts";
 import type { Avoidability } from "./products";
+
+export type AvoidabilityTarget = Omit<components["schemas"]["AvoidabilityPatch"], "avoidability">;
 
 /** Livelli in ordine, dal meno al più evitabile, più le voci non ancora classificate. */
 export type AvoidabilityBucket = Avoidability | "unclassified";
@@ -91,4 +95,29 @@ export function avoidabilityLines(
   return lines
     .filter((line) => bucketOf(line) === bucket && (!period || line.day.startsWith(period)))
     .sort((a, b) => b.amount - a.amount || b.day.localeCompare(a.day));
+}
+
+/**
+ * Cosa cambia `PUT /v1/avoidability` per una voce: la riga prodotto, il movimento del conto,
+ * altrimenti lo scontrino nel complesso (scontrini senza righe, sconti e resto).
+ */
+export function avoidabilityTarget(line: CategoryLine): AvoidabilityTarget {
+  if (line.itemId) return { target: "item", id: line.itemId };
+  if (line.receiptId.startsWith(BANK_PREFIX)) {
+    return { target: "bank", id: line.receiptId.slice(BANK_PREFIX.length) };
+  }
+  return { target: "receipt", id: line.receiptId };
+}
+
+/** Lo scontrino o il movimento di una voce: lì stanno l'esercente e la cancellazione intera. */
+export function receiptTarget(line: CategoryLine): AvoidabilityTarget {
+  return avoidabilityTarget({ ...line, itemId: null });
+}
+
+/**
+ * Cosa cancella "Elimina" su una voce: la riga, il movimento o lo scontrino senza righe.
+ * Null per sconti e resto: sono parte dello scontrino, non una spesa a sé.
+ */
+export function deleteTarget(line: CategoryLine): AvoidabilityTarget | null {
+  return line.kind === "rest" ? null : avoidabilityTarget(line);
 }

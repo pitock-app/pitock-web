@@ -72,6 +72,7 @@ export function CategoryPie({ rows, total, lines }: CategoryPieProps) {
           backLabel={t.categoryDrill.back}
           onBack={drill.close}
           testId="category-purchases-total"
+          edit="category"
         />
       ) : (
         <div className="flex flex-col items-center gap-4 sm:flex-row">

@@ -44,6 +44,7 @@ const item = (
   amount: number | null = unitPrice !== null && quantity !== null ? unitPrice * quantity : null,
   category: ItemFact["category"] = "alimentari",
 ): ItemFact => ({
+  id: `${receiptId}-${description}`,
   receiptId,
   description,
   quantity,

@@ -955,6 +955,98 @@ export interface paths {
         };
         trace?: never;
     };
+    "/v1/avoidability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Cambia l'evitabilità di una riga, di uno scontrino o di un movimento del conto */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AvoidabilityPatch"];
+                };
+            };
+            responses: {
+                /** @description Evitabilità aggiornata */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Richiesta non valida */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Token mancante o non valido */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Risorsa non trovata */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Troppe richieste */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Errore interno */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Servizio temporaneamente non disponibile */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/receipts/{id}/reextract": {
         parameters: {
             query?: never;
@@ -1058,6 +1150,178 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/v1/entries/{target}/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Elimina una riga (il totale dello scontrino scende del suo importo), uno scontrino o un movimento del conto */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description item = riga di uno scontrino; receipt = scontrino nel complesso (estrazione corrente); bank = movimento di un conto */
+                    target: "item" | "receipt" | "bank";
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Eliminata */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Richiesta non valida */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Token mancante o non valido */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Risorsa non trovata */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Troppe richieste */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Errore interno */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Servizio temporaneamente non disponibile */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Cambia categoria o esercente di una riga, di uno scontrino o di un movimento del conto */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description item = riga di uno scontrino; receipt = scontrino nel complesso (estrazione corrente); bank = movimento di un conto */
+                    target: "item" | "receipt" | "bank";
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EntryPatch"];
+                };
+            };
+            responses: {
+                /** @description Voce aggiornata */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Richiesta non valida */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Token mancante o non valido */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Risorsa non trovata */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Troppe richieste */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Errore interno */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Servizio temporaneamente non disponibile */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/v1/settings/ai": {
@@ -2071,6 +2335,581 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/bank-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Conti dell'utente con numero e date dei movimenti caricati */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Conti */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BankAccountList"];
+                    };
+                };
+                /** @description Richiesta non valida */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Token mancante o non valido */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Troppe richieste */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Errore interno */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Servizio temporaneamente non disponibile */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Crea un conto (banca, carta di credito, Revolut, PayPal, …) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BankAccountInput"];
+                };
+            };
+            responses: {
+                /** @description Conto creato */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BankAccount"];
+                    };
+                };
+                /** @description Richiesta non valida */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Token mancante o non valido */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Esiste già un conto con questo nome */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DuplicateError"];
+                    };
+                };
+                /** @description Troppe richieste */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Errore interno */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Servizio temporaneamente non disponibile */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bank-accounts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancella il conto e tutti i suoi movimenti */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Cancellato */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Richiesta non valida */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Token mancante o non valido */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Risorsa non trovata */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Troppe richieste */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Errore interno */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Servizio temporaneamente non disponibile */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bank-accounts/{id}/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Importa i movimenti da CSV, Markdown, Excel o PDF; quelli già presenti non si duplicano */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StatementImportInput"];
+                };
+            };
+            responses: {
+                /** @description Movimenti importati */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StatementImportResult"];
+                    };
+                };
+                /** @description Richiesta non valida */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Token mancante o non valido */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Risorsa non trovata */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PDF: chiave AI dell'utente mancante */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PDF non supportato dal modello scelto */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PDF: chiave AI dell'utente non valida o senza credito */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Troppe richieste */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Errore interno */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PDF: provider AI non raggiungibile */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Servizio temporaneamente non disponibile */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bank-accounts/categorize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Classifica con l'IA categoria ed esercente delle uscite non ancora classificate */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Uscite classificate */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CategorizeResult"];
+                    };
+                };
+                /** @description Richiesta non valida */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Token mancante o non valido */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Chiave AI dell'utente mancante */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Chiave AI dell'utente non valida o senza credito */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Troppe richieste */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Errore interno */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Provider AI non raggiungibile */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Servizio temporaneamente non disponibile */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/reconciliation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Movimenti di tutti i conti riconciliati tra loro e con gli scontrini: ogni spesa contata una volta */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Incluso. Default: 3 mesi prima di `to` */
+                    from?: string;
+                    /** @description Incluso. Default: oggi */
+                    to?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Riconciliazione del periodo */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Reconciliation"];
+                    };
+                };
+                /** @description Richiesta non valida */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Token mancante o non valido */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Troppe richieste */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Errore interno */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Servizio temporaneamente non disponibile */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2329,10 +3168,28 @@ export interface components {
                 avoidability?: components["schemas"]["Avoidability"] | null;
             }[];
         };
+        AvoidabilityPatch: {
+            /**
+             * @description item = riga di uno scontrino; receipt = scontrino nel complesso (estrazione corrente); bank = movimento di un conto
+             * @enum {string}
+             */
+            target: "item" | "receipt" | "bank";
+            /**
+             * Format: uuid
+             * @description Id della riga, dello scontrino o del movimento
+             */
+            id: string;
+            avoidability: components["schemas"]["Avoidability"] | null;
+        };
         ReextractInput: {
             /** @enum {string} */
             provider?: "anthropic" | "openai" | "openrouter";
             model?: string;
+        };
+        EntryPatch: {
+            category?: components["schemas"]["Category"];
+            /** @description Solo per receipt e bank: diventa anche l'insegna */
+            merchantName?: string;
         };
         AiSettings: {
             mode: components["schemas"]["AiMode"];
@@ -2444,7 +3301,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             /** @enum {string} */
-            operation: "extract" | "reextract" | "key_test" | "chat";
+            operation: "extract" | "reextract" | "key_test" | "chat" | "statement" | "categorize";
             provider: string;
             model: string;
             /** @enum {string} */
@@ -2544,6 +3401,8 @@ export interface components {
         };
         StatsItemFact: {
             /** Format: uuid */
+            id: string;
+            /** Format: uuid */
             receiptId: string;
             description: string;
             quantity: number | null;
@@ -2583,6 +3442,116 @@ export interface components {
                 content: string;
             }[];
         };
+        BankAccountList: {
+            items: components["schemas"]["BankAccount"][];
+        };
+        BankAccount: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            kind: components["schemas"]["BankAccountKind"];
+            transactionCount: number;
+            /** Format: date */
+            firstDate: string | null;
+            /** Format: date */
+            lastDate: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        /**
+         * @description bank = conto corrente; credit_card = carta di credito saldata con un addebito mensile su un altro conto; wallet = Revolut, PayPal, Satispay, prepagate
+         * @enum {string}
+         */
+        BankAccountKind: "bank" | "credit_card" | "wallet";
+        BankAccountInput: {
+            /** @example Revolut */
+            name: string;
+            kind: components["schemas"]["BankAccountKind"];
+        };
+        StatementImportResult: {
+            imported: number;
+            /** @description Movimenti già presenti da un import precedente, saltati */
+            duplicates: number;
+            /** @description Righe senza data o importo leggibili, oppure rifiutate/annullate */
+            skipped: number;
+            /** @description Importi positivi letti come spese (estratti della carta di credito) */
+            inverted: boolean;
+            /** @description Colonne usate; null per i PDF, letti dal modello */
+            columns: {
+                date: string;
+                amount: string;
+                description: string[];
+            } | null;
+        };
+        StatementImportInput: {
+            /** @example movimenti.xlsx */
+            fileName: string;
+            /** @description Contenuto del file in base64: CSV, Markdown (tabella), Excel (xlsx, xls) o PDF. Le colonne si riconoscono da sole; i PDF li legge il modello AI configurato e consumano la quota come uno scontrino */
+            data: string;
+        };
+        CategorizeResult: {
+            /** @description Descrizioni classificate */
+            categorized: number;
+            /** @description Ne restano altre: ripetere la richiesta per classificarle */
+            remaining: boolean;
+        };
+        Reconciliation: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            totals: {
+                /** @description Totale degli scontrini nel periodo */
+                receipts: number;
+                /** @description Spese dei conti senza scontrino */
+                uncovered: number;
+                /** @description Spesa complessiva senza doppioni: scontrini + spese senza scontrino */
+                spending: number;
+                /** @description Euro, 2 decimali */
+                covered: number;
+                /** @description Euro, 2 decimali */
+                transfers: number;
+                /** @description Euro, 2 decimali */
+                duplicates: number;
+                /** @description Euro, 2 decimali */
+                settlements: number;
+                /** @description Euro, 2 decimali */
+                income: number;
+            };
+            transactions: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                accountId: string;
+                accountName: string;
+                /** Format: date */
+                date: string;
+                /** @description Con segno: negativo = uscita */
+                amount: number;
+                description: string;
+                /** @description Categoria delle uscite scelta dal modello; null se non ancora classificata */
+                category: components["schemas"]["Category"] | null;
+                /** @description Esercente ricavato dalla descrizione dal modello */
+                counterparty: string | null;
+                /** @description Evitabilità scelta dall'utente; null se non indicata */
+                avoidability: components["schemas"]["Avoidability"] | null;
+                kind: components["schemas"]["ReconciliationKind"];
+                /**
+                 * Format: uuid
+                 * @description Movimento collegato: l'altra metà del giroconto, la riga che resta per un doppione, la prima riga della carta saldata
+                 */
+                relatedId: string | null;
+                /** Format: uuid */
+                receiptId: string | null;
+                /** @description Esercente dello scontrino collegato */
+                merchantName: string | null;
+            }[];
+        };
+        /**
+         * @description expense = spesa senza scontrino; covered = spesa già contata da uno scontrino; transfer = giroconto tra conti dell'utente; duplicate = stessa spesa registrata su un altro conto; settlement = addebito del saldo di una carta di credito; income = entrata
+         * @enum {string}
+         */
+        ReconciliationKind: "expense" | "covered" | "transfer" | "duplicate" | "settlement" | "income";
     };
     responses: never;
     parameters: never;

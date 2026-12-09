@@ -56,3 +56,9 @@ export const sizeUnitsExact: Exact<(typeof sizeUnits)[number], Schemas["SizeUnit
 export const avoidabilities = ["essenziale", "utile", "superfluo"] as const;
 export const avoidabilitiesExact: Exact<(typeof avoidabilities)[number], Schemas["Avoidability"]> =
   true;
+
+export const bankAccountKinds = ["bank", "credit_card", "wallet"] as const;
+export const bankAccountKindsExact: Exact<
+  (typeof bankAccountKinds)[number],
+  Schemas["BankAccountKind"]
+> = true;

@@ -20,6 +20,7 @@ const line = (
 ): CategoryLine => ({
   key: `${day}-${merchant}-${category}-${amount}`,
   receiptId: `${day}-${merchant}`,
+  itemId: null,
   day,
   merchant,
   category,

@@ -12,7 +12,10 @@ import {
 
 type Schemas = components["schemas"];
 export type Category = Schemas["Category"];
-export type ReceiptFact = Schemas["StatsReceiptFact"];
+/** Fonte "bank": spesa di un conto senza scontrino, dalla riconciliazione. */
+export type ReceiptFact = Omit<Schemas["StatsReceiptFact"], "source"> & {
+  source: Schemas["StatsReceiptFact"]["source"] | "bank";
+};
 export type ItemFact = Schemas["StatsItemFact"];
 export type Avoidability = Schemas["Avoidability"];
 

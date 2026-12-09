@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { it } from "@/lib/i18n/it";
 import { Logo } from "./Logo";
@@ -22,33 +22,36 @@ export function Sidebar({ account, chat }: { account?: ReactNode; chat?: ReactNo
       </div>
       <nav aria-label={it.nav.main} className="flex-1 px-3 py-2">
         <ul className="flex flex-col gap-1">
-          {navItems.map((item) => {
+          {navItems.map((item, index) => {
             const active = isNavItemActive(pathname, item.href);
             const Icon = item.icon;
             return (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors outline-none",
-                    "focus-visible:ring-ring focus-visible:ring-offset-sidebar focus-visible:ring-2 focus-visible:ring-offset-2",
-                    item.primary
-                      ? "bg-brand text-brand-foreground hover:bg-brand/90"
-                      : active
-                        ? "bg-sidebar-accent text-sidebar-accent-foreground border-brand border-l-2 font-semibold"
-                        : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-                    item.primary && active && "font-semibold shadow-inner",
-                  )}
-                >
-                  <Icon className="size-4" aria-hidden />
-                  {item.primary ? it.nav.addLong : item.label}
-                </Link>
-              </li>
+              <Fragment key={item.href}>
+                <li>
+                  <Link
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors outline-none",
+                      "focus-visible:ring-ring focus-visible:ring-offset-sidebar focus-visible:ring-2 focus-visible:ring-offset-2",
+                      item.primary
+                        ? "bg-brand text-brand-foreground hover:bg-brand/90"
+                        : active
+                          ? "bg-sidebar-accent text-sidebar-accent-foreground border-brand border-l-2 font-semibold"
+                          : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                      item.primary && active && "font-semibold shadow-inner",
+                    )}
+                  >
+                    <Icon className="size-4" aria-hidden />
+                    {item.primary ? it.nav.addLong : item.label}
+                  </Link>
+                </li>
+                {/* L'assistente sta subito dopo Dashboard. */}
+                {index === 0 && chat && <li>{chat}</li>}
+              </Fragment>
             );
           })}
         </ul>
-        {chat && <div className="border-sidebar-border mt-2 border-t pt-2">{chat}</div>}
       </nav>
       <div className="border-sidebar-border flex flex-col gap-2 border-t px-3 py-2">
         {account}

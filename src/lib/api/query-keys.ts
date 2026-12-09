@@ -8,6 +8,10 @@ export type StatsDatasetQuery = NonNullable<
 >;
 type Provider = paths["/v1/settings/ai/models"]["get"]["parameters"]["query"]["provider"];
 
+export type ReconciliationQuery = NonNullable<
+  paths["/v1/reconciliation"]["get"]["parameters"]["query"]
+>;
+
 export type ReceiptListQuery = Omit<
   NonNullable<paths["/v1/receipts"]["get"]["parameters"]["query"]>,
   "cursor" | "limit"
@@ -26,7 +30,10 @@ export const queryKeys = {
     allStats: () => ["receipts", "stats"] as const,
     stats: (query: StatsQuery) => ["receipts", "stats", query] as const,
     dataset: (query: StatsDatasetQuery) => ["receipts", "stats", "dataset", query] as const,
+    /** Sotto "receipts": dipende anche dagli scontrini. */
+    reconciliation: (query: ReconciliationQuery) => ["receipts", "reconciliation", query] as const,
   },
+  bankAccounts: () => ["bankAccounts"] as const,
   settings: {
     ai: () => ["settings", "ai"] as const,
     models: (provider: Provider) => ["settings", "ai", "models", provider] as const,

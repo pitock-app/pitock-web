@@ -190,7 +190,7 @@ function ChatPanel() {
  * Pulsante che apre l'assistente in un pannello da sinistra. `sidebar`: voce della sidebar
  * desktop; `header`: icona nell'header mobile. Entrambi mostrano la stessa conversazione.
  */
-export function ChatLauncher({ variant }: { variant: "sidebar" | "header" }) {
+export function ChatLauncher({ variant }: { variant: "sidebar" | "bottom" }) {
   return (
     <Dialog>
       <DialogTrigger
@@ -204,12 +204,21 @@ export function ChatLauncher({ variant }: { variant: "sidebar" | "header" }) {
               )}
             />
           ) : (
-            <Button variant="ghost" size="icon" className="size-11" aria-label={t.open} />
+            // Stesso aspetto delle voci della bottom nav.
+            <button
+              type="button"
+              aria-label={t.open}
+              className="text-muted-foreground focus-visible:ring-ring flex w-full min-w-0 flex-col items-center gap-0.5 rounded-lg px-1 py-1 text-xs font-medium outline-none focus-visible:ring-2"
+            />
           )
         }
       >
-        <MessageCircle className={variant === "sidebar" ? "size-4" : undefined} aria-hidden />
-        {variant === "sidebar" && t.open}
+        <MessageCircle className={variant === "sidebar" ? "size-4" : "size-5"} aria-hidden />
+        {variant === "sidebar" ? (
+          t.open
+        ) : (
+          <span className="max-w-full truncate border-b-2 border-transparent">{t.short}</span>
+        )}
       </DialogTrigger>
       <DialogContent
         className={cn(

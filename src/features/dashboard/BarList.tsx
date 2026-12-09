@@ -31,6 +31,8 @@ export type BarListRow = {
   valueClassName?: string;
   /** Rende la riga un link (es. allo scontrino dell'acquisto). */
   href?: string;
+  /** Controllo accanto alla riga, fuori dal link (es. la tendina dell'evitabilità). */
+  action?: ReactNode;
 };
 
 type BarListProps = {
@@ -79,19 +81,21 @@ export function BarList({ id, rows, limit = RANKING_LIMIT, onSelect }: BarListPr
               )}
             </>
           );
+          const body = row.href ? (
+            <Link href={row.href} className={INTERACTIVE_ROW}>
+              {content}
+            </Link>
+          ) : onSelect ? (
+            <button type="button" onClick={() => onSelect(row.key)} className={INTERACTIVE_ROW}>
+              {content}
+            </button>
+          ) : (
+            <div className="flex flex-col gap-1">{content}</div>
+          );
           return (
-            <li key={row.key}>
-              {row.href ? (
-                <Link href={row.href} className={INTERACTIVE_ROW}>
-                  {content}
-                </Link>
-              ) : onSelect ? (
-                <button type="button" onClick={() => onSelect(row.key)} className={INTERACTIVE_ROW}>
-                  {content}
-                </button>
-              ) : (
-                <div className="flex flex-col gap-1">{content}</div>
-              )}
+            <li key={row.key} className={row.action ? "flex items-center gap-3" : undefined}>
+              {row.action ? <div className="min-w-0 flex-1">{body}</div> : body}
+              {row.action}
             </li>
           );
         })}

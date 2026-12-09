@@ -4,7 +4,7 @@ import { productLabel } from "./product-text";
 import type { Avoidability, Category, ItemFact, ReceiptFact } from "./products";
 
 type Schemas = components["schemas"];
-export type Dataset = Schemas["StatsDataset"];
+export type Dataset = Omit<Schemas["StatsDataset"], "receipts"> & { receipts: ReceiptFact[] };
 type Amounts = { total: number; nReceipts: number };
 
 /** Filtri per esercente e categoria, comuni a tutti i grafici. */
@@ -68,6 +68,8 @@ export type CategoryLine = {
   /** Descrizione della riga; null per le voci che chiudono il totale. */
   label: string | null;
   kind: "item" | "rest" | "receipt";
+  /** Id della riga prodotto; null per le voci che chiudono il totale. */
+  itemId: string | null;
   /** Evitabilità della riga o, se manca, dello scontrino; null se non classificata. */
   avoidability: Avoidability | null;
   quantity: number | null;
@@ -111,6 +113,7 @@ export function categoryLines(
         category: item.category,
         label: productLabel(item.description) || item.description,
         kind: "item",
+        itemId: item.id,
         avoidability: item.avoidability ?? receipt.avoidability,
         quantity: item.quantity,
         amount: round2(amount),
@@ -126,6 +129,7 @@ export function categoryLines(
       category: receipt.category,
       label: null,
       kind: receiptItems.length > 0 ? "rest" : "receipt",
+      itemId: null,
       avoidability: receipt.avoidability,
       quantity: null,
       amount: rest,
@@ -171,7 +175,7 @@ export function summarize(
   }
   const byPeriod = new Map<string, Amounts>();
   const byMerchant = new Map<string, Amounts>();
-  const bySource = new Map<Schemas["ReceiptSource"], Amounts>();
+  const bySource = new Map<ReceiptFact["source"], Amounts>();
   const withoutMerchant = { total: 0, nReceipts: 0 };
   for (const receipt of receipts) {
     const amount = amounts.get(receipt.id) ?? 0;

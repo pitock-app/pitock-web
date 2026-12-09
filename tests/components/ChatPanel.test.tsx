@@ -33,7 +33,7 @@ beforeEach(async () => {
 
 const open = async () => {
   const user = userEvent.setup();
-  renderWithQuery(<ChatLauncher variant="header" />);
+  renderWithQuery(<ChatLauncher variant="bottom" />);
   await user.click(screen.getByRole("button", { name: "Chiedi a Pitock" }));
   return user;
 };

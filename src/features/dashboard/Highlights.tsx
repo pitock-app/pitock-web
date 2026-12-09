@@ -3,9 +3,9 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { formatCurrency, formatDate, formatShare, formatShortDay } from "@/lib/format";
 import { it } from "@/lib/i18n/it";
-import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import type { PeriodHighlights } from "./lib/insights";
+import { receiptHref } from "./lib/bank-facts";
 
 const t = it.dashboard.highlights;
 
@@ -31,7 +31,7 @@ function pills(highlights: PeriodHighlights): Pill[] {
       value: formatCurrency(biggest.amount),
       detail: [biggest.merchant, formatDate(biggest.date)].filter(Boolean).join(" · "),
       tone: "var(--series-4)",
-      href: routes.receipt(biggest.receiptId),
+      href: receiptHref(biggest.receiptId),
     });
   }
   if (favorite) {

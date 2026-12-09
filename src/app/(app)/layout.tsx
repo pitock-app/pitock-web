@@ -9,7 +9,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       sidebarAccount={<UserMenu variant="sidebar" />}
       headerAccount={<UserMenu variant="compact" />}
       sidebarChat={<ChatLauncher variant="sidebar" />}
-      headerChat={<ChatLauncher variant="header" />}
+      bottomChat={<ChatLauncher variant="bottom" />}
     >
       {children}
     </AppShell>

@@ -159,6 +159,7 @@ export function AvoidabilityByPeriod({
           backLabel={t.back}
           onBack={drill.close}
           testId="avoidability-period-purchases-total"
+          edit="avoidability"
         />
       ) : buckets.length === 0 ? (
         <NoData>{it.dashboard.noData}</NoData>

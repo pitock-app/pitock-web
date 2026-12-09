@@ -20,6 +20,7 @@ const page = (ids: string[], nextCursor: string | null): Dataset => ({
     source: "file",
   })),
   items: ids.map((id) => ({
+    id: `${id}-item`,
     receiptId: id,
     description: "x",
     quantity: 1,

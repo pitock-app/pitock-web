@@ -2,8 +2,13 @@ import { describe, expect, it } from "vitest";
 import { isNavItemActive, navItems } from "@/components/layout";
 
 describe("navItems", () => {
-  it("segue l'ordine Dashboard · Aggiungi · Scontrini (Impostazioni sta nel menu account)", () => {
-    expect(navItems.map((item) => item.href)).toEqual(["/dashboard", "/add", "/receipts"]);
+  it("segue l'ordine Dashboard · Aggiungi · Scontrini · Riconciliazione (Impostazioni sta nel menu account)", () => {
+    expect(navItems.map((item) => item.href)).toEqual([
+      "/dashboard",
+      "/add",
+      "/receipts",
+      "/reconciliation",
+    ]);
   });
 
   it("mette in evidenza solo Aggiungi", () => {

@@ -3,8 +3,11 @@ import {
   avoidabilityLines,
   avoidabilityByPeriod,
   avoidabilitySummary,
+  avoidabilityTarget,
+  deleteTarget,
+  receiptTarget,
 } from "@/features/dashboard/lib/avoidability";
-import { categoryLines, receiptAmounts } from "@/features/dashboard/lib/dataset";
+import { categoryLines, receiptAmounts, type CategoryLine } from "@/features/dashboard/lib/dataset";
 import type { ItemFact, ReceiptFact } from "@/features/dashboard/lib/products";
 
 const receipt = (
@@ -31,6 +34,7 @@ const item = (
   avoidability: ItemFact["avoidability"],
   category: ItemFact["category"] = "alimentari",
 ): ItemFact => ({
+  id: `${receiptId}-${description}`,
   receiptId,
   description,
   quantity: 1,
@@ -97,5 +101,50 @@ describe("indice di evitabilità", () => {
     for (const bucket of ["essenziale", "utile", "superfluo", "unclassified"] as const) {
       expect(sum(bucket)).toBeCloseTo(summary.amounts[bucket], 2);
     }
+  });
+});
+
+describe("avoidabilityTarget", () => {
+  const line = (o: Partial<CategoryLine>): CategoryLine => ({
+    key: "k",
+    receiptId: "r",
+    day: "2026-09-01",
+    merchant: null,
+    category: "altro",
+    label: null,
+    kind: "receipt",
+    itemId: null,
+    avoidability: null,
+    quantity: null,
+    amount: 1,
+    ...o,
+  });
+  it("esercente sullo scontrino o sul movimento; niente cancellazione per il resto", () => {
+    expect(receiptTarget(line({ kind: "item", itemId: "i1" }))).toEqual({
+      target: "receipt",
+      id: "r",
+    });
+    expect(receiptTarget(line({ receiptId: "bank:b1" }))).toEqual({ target: "bank", id: "b1" });
+    expect(deleteTarget(line({ kind: "item", itemId: "i1" }))).toEqual({
+      target: "item",
+      id: "i1",
+    });
+    expect(deleteTarget(line({ kind: "receipt" }))).toEqual({ target: "receipt", id: "r" });
+    expect(deleteTarget(line({ kind: "rest" }))).toBeNull();
+  });
+
+  it("riga prodotto, movimento del conto, altrimenti scontrino", () => {
+    expect(avoidabilityTarget(line({ kind: "item", itemId: "i1" }))).toEqual({
+      target: "item",
+      id: "i1",
+    });
+    expect(avoidabilityTarget(line({ receiptId: "bank:t1" }))).toEqual({
+      target: "bank",
+      id: "t1",
+    });
+    expect(avoidabilityTarget(line({ kind: "rest", receiptId: "r1" }))).toEqual({
+      target: "receipt",
+      id: "r1",
+    });
   });
 });

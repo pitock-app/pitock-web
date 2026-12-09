@@ -69,6 +69,7 @@ export function AvoidabilityOverview({
           backLabel={t.back}
           onBack={drill.close}
           testId="avoidability-purchases-total"
+          edit="avoidability"
         />
       ) : index === null && buckets.length === 0 ? (
         <NoData>{t.none}</NoData>

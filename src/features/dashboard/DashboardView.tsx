@@ -16,7 +16,9 @@ import { DashboardSections } from "./DashboardSections";
 import { DimensionFilters } from "./DimensionFilters";
 import { ForecastCard } from "./ForecastCard";
 import { useDashboardFilters } from "./hooks/useDashboardFilters";
+import { useBankExpenses } from "./hooks/useBankExpenses";
 import { useStats } from "./hooks/useStats";
+import { withBankFacts } from "./lib/bank-facts";
 import { useStatsDataset } from "./hooks/useStatsDataset";
 import { storeColors } from "./lib/colors";
 import { currentRange, granularityOf, isRangeInvalid, periodKeys } from "./lib/dashboard-period";
@@ -117,8 +119,25 @@ export function DashboardView() {
   );
   const filtered = Boolean(filters.store || filters.category);
 
-  const dataset = useStatsDataset(query);
-  const history = useStatsDataset(historyQuery);
+  const receiptsDataset = useStatsDataset(query);
+  const receiptsHistory = useStatsDataset(historyQuery);
+  const bank = useBankExpenses(query);
+  const bankHistory = useBankExpenses(historyQuery);
+  // Spese dei conti senza scontrino come scontrini in più: tutti i grafici le contano.
+  const dataset = useMemo(
+    () => ({
+      ...receiptsDataset,
+      data: receiptsDataset.data && withBankFacts(receiptsDataset.data, bank.data ?? []),
+    }),
+    [receiptsDataset, bank.data],
+  );
+  const history = useMemo(
+    () => ({
+      ...receiptsHistory,
+      data: receiptsHistory.data && withBankFacts(receiptsHistory.data, bankHistory.data ?? []),
+    }),
+    [receiptsHistory, bankHistory.data],
+  );
   const periodEmpty = dataset.data?.receipts.length === 0;
   // Solo se il periodo è vuoto: distingue "nessuno scontrino in assoluto" da "nessuno nel periodo".
   const allTime = useStats(periodEmpty ? { granularity: "year" } : null);

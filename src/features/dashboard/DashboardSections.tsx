@@ -112,6 +112,7 @@ export function DashboardSections({
                   withoutMerchant={summary.withoutMerchant}
                   total={summary.totals.total}
                   colorOf={colorOf}
+                  lines={lines}
                 />
               ),
             },

@@ -2,12 +2,21 @@ import { HttpResponse, http } from "msw";
 import type { components } from "@/lib/api/schema";
 import { parseMockAccessToken } from "@/lib/auth/mock-session";
 import { hasMockFile } from "@/lib/storage/mock-files";
-import { aiModes, aiProviders } from "@/lib/api/enums";
+import {
+  aiModes,
+  aiProviders,
+  avoidabilities,
+  categories,
+  bankAccountKinds,
+} from "@/lib/api/enums";
 import { buildAiSettings, buildMe } from "./data";
 import {
   advance,
   deleteOwnerData,
   ownerReceipts,
+  setMockAvoidability,
+  patchMockEntry,
+  deleteMockItem,
   createManualReceipt,
   createPendingReceipt,
   deleteReceipt,
@@ -36,6 +45,16 @@ import {
   verifyMockApiKey,
   type Provider,
 } from "./settings";
+import {
+  createMockAccount,
+  deleteMockAccount,
+  importMockStatement,
+  listMockAccounts,
+  mockReconciliation,
+  setMockBankAvoidability,
+  patchMockTransaction,
+  deleteMockTransaction,
+} from "./reconciliation";
 import { mockStatsDataset, parseStatsQuery, summarizeMockStats } from "./stats";
 import {
   listMockUsageCalls,
@@ -231,6 +250,28 @@ export const handlers = [
     return HttpResponse.json<Schemas["ExtractionHistory"]>({ items: entry.history });
   }),
 
+  http.put(`${API}/avoidability`, async ({ request }) => {
+    const email = authenticatedEmail(request);
+    if (!email) return unauthorized();
+    const body = (await readJson(request)) as Partial<Schemas["AvoidabilityPatch"]> | null;
+    const target = body?.target;
+    const value = body?.avoidability;
+    if (
+      !body ||
+      typeof body.id !== "string" ||
+      (target !== "item" && target !== "receipt" && target !== "bank") ||
+      (value !== null && !avoidabilities.includes(value as Schemas["Avoidability"]))
+    ) {
+      return validationError("Invalid avoidability patch");
+    }
+    const level = value ?? null;
+    const done =
+      target === "bank"
+        ? setMockBankAvoidability(email, body.id, level)
+        : setMockAvoidability(email, target, body.id, level);
+    return done ? new HttpResponse(null, { status: 204 }) : notFound();
+  }),
+
   http.patch(`${API}/extractions/:id`, async ({ request, params }) => {
     const email = authenticatedEmail(request);
     if (!email) return unauthorized();
@@ -289,6 +330,49 @@ export const handlers = [
     if (!entry) return notFound();
     deleteReceipt(entry.receipt.id);
     return new HttpResponse(null, { status: 204 });
+  }),
+
+  http.patch(`${API}/entries/:target/:id`, async ({ request, params }) => {
+    const email = authenticatedEmail(request);
+    if (!email) return unauthorized();
+    const badId = invalidId(params.id);
+    if (badId) return badId;
+    const target = String(params.target);
+    const body = (await readJson(request)) as Partial<Schemas["EntryPatch"]> | null;
+    const category = body?.category;
+    const merchantName = body?.merchantName?.trim();
+    if (
+      (target !== "item" && target !== "receipt" && target !== "bank") ||
+      (category === undefined && merchantName === undefined) ||
+      (category !== undefined && !categories.includes(category)) ||
+      (merchantName !== undefined && (!merchantName || target === "item"))
+    ) {
+      return validationError("Invalid entry patch");
+    }
+    const patch = { category, merchantName };
+    const done =
+      target === "bank"
+        ? patchMockTransaction(email, String(params.id), patch)
+        : patchMockEntry(email, target, String(params.id), patch);
+    return done ? new HttpResponse(null, { status: 204 }) : notFound();
+  }),
+
+  http.delete(`${API}/entries/:target/:id`, ({ request, params }) => {
+    const email = authenticatedEmail(request);
+    if (!email) return unauthorized();
+    const badId = invalidId(params.id);
+    if (badId) return badId;
+    const id = String(params.id);
+    const target = String(params.target);
+    if (target === "receipt") {
+      const entry = findReceipt(email, id);
+      if (!entry) return notFound();
+      deleteReceipt(entry.receipt.id);
+      return new HttpResponse(null, { status: 204 });
+    }
+    if (target !== "item" && target !== "bank") return validationError("Invalid entry target");
+    const done = target === "bank" ? deleteMockTransaction(email, id) : deleteMockItem(email, id);
+    return done ? new HttpResponse(null, { status: 204 }) : notFound();
   }),
 
   http.get(`${API}/settings/ai`, ({ request }) => {
@@ -488,5 +572,66 @@ export const handlers = [
     if (!body || body.confirm !== "ELIMINA") return validationError("Confirmation required");
     deleteOwnerData(email);
     return new HttpResponse(null, { status: 204 });
+  }),
+
+  http.get(`${API}/bank-accounts`, ({ request }) => {
+    const email = authenticatedEmail(request);
+    if (!email) return unauthorized();
+    return HttpResponse.json<Schemas["BankAccountList"]>(listMockAccounts(email));
+  }),
+
+  http.post(`${API}/bank-accounts`, async ({ request }) => {
+    const email = authenticatedEmail(request);
+    if (!email) return unauthorized();
+    const body = await readJson(request);
+    const name = typeof body?.name === "string" ? body.name.trim() : "";
+    if (!name || name.length > 60 || !includes(bankAccountKinds, body?.kind))
+      return validationError("Campi non validi: name, kind");
+    const account = createMockAccount(email, { name, kind: body.kind });
+    if (!account) return errorResponse(409, "DUPLICATE", "Esiste già un conto con questo nome");
+    return HttpResponse.json<Schemas["BankAccount"]>(account, { status: 201 });
+  }),
+
+  http.delete(`${API}/bank-accounts/:id`, ({ request, params }) => {
+    const email = authenticatedEmail(request);
+    if (!email) return unauthorized();
+    const bad = invalidId(params.id);
+    if (bad) return bad;
+    if (!deleteMockAccount(email, params.id as string))
+      return errorResponse(404, "NOT_FOUND", "Conto non trovato");
+    return new HttpResponse(null, { status: 204 });
+  }),
+
+  http.post(`${API}/bank-accounts/:id/import`, async ({ request, params }) => {
+    const email = authenticatedEmail(request);
+    if (!email) return unauthorized();
+    const bad = invalidId(params.id);
+    if (bad) return bad;
+    const body = await readJson(request);
+    if (typeof body?.fileName !== "string" || typeof body.data !== "string" || !body.data)
+      return validationError("Campi non validi: fileName, data");
+    const result = importMockStatement(email, params.id as string, body.fileName, body.data);
+    if (result === undefined) return errorResponse(404, "NOT_FOUND", "Conto non trovato");
+    if (result === null) return validationError("Nessun movimento leggibile nel file");
+    return HttpResponse.json<Schemas["StatementImportResult"]>(result);
+  }),
+
+  http.post(`${API}/bank-accounts/categorize`, ({ request }) => {
+    if (!authenticatedEmail(request)) return unauthorized();
+    // shortcut: il mock non classifica; la classificazione vera la fa il backend con l'IA.
+    return HttpResponse.json<Schemas["CategorizeResult"]>({ categorized: 0, remaining: false });
+  }),
+
+  http.get(`${API}/reconciliation`, ({ request }) => {
+    const email = authenticatedEmail(request);
+    if (!email) return unauthorized();
+    const params = new URL(request.url).searchParams;
+    const to = params.get("to") ?? new Date().toISOString().slice(0, 10);
+    const from =
+      params.get("from") ?? new Date(Date.parse(to) - 90 * 86_400_000).toISOString().slice(0, 10);
+    const day = /^\d{4}-\d{2}-\d{2}$/;
+    if (!day.test(from) || !day.test(to) || from > to)
+      return validationError("Campi non validi: from, to");
+    return HttpResponse.json<Schemas["Reconciliation"]>(mockReconciliation(email, from, to));
   }),
 ];

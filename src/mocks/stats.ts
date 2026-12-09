@@ -162,6 +162,7 @@ export function mockStatsDataset(
     [...entry.extraction!.items]
       .sort((a, b) => a.position - b.position)
       .map((item) => ({
+        id: item.id,
         receiptId: entry.receipt.id,
         description: item.description,
         quantity: item.quantity,

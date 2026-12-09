@@ -90,6 +90,7 @@ const line = (
   quantity = 1,
   category: Dataset["items"][number]["category"] = "alimentari",
 ) => ({
+  id: `${receiptId}-${description}`,
   receiptId,
   description,
   quantity,
@@ -332,6 +333,50 @@ describe("DashboardView", () => {
     await user.click(within(byPeriod).getByRole("button", { name: /Utile/ }));
     followNavigation(rerender);
     expect(within(byPeriod).getByRole("link", { name: /Detersivo/i })).toBeInTheDocument();
+  });
+
+  it("dagli acquisti di un livello cambia l'evitabilità di un prodotto con la tendina", async () => {
+    const user = userEvent.setup();
+    const classified: Dataset = {
+      ...dataset,
+      receipts: dataset.receipts.map((r) =>
+        r.id === "r1" ? { ...r, avoidability: "superfluo" as const } : r,
+      ),
+    };
+    mockDataset({ current: classified });
+    const bodies: unknown[] = [];
+    server.use(
+      http.put("*/v1/avoidability", async ({ request }) => {
+        const body = (await request.json()) as { id: string; avoidability: "essenziale" };
+        bodies.push(body);
+        classified.items = classified.items.map((i) =>
+          i.id === body.id ? { ...i, avoidability: body.avoidability } : i,
+        );
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const view = renderWithQuery(<DashboardView />);
+    const rerender = () =>
+      view.rerender(
+        <QueryClientProvider client={view.queryClient}>
+          <DashboardView />
+        </QueryClientProvider>,
+      );
+    const card = await screen.findByRole("region", { name: "Indice di evitabilità" });
+    await user.click(await within(card).findByRole("button", { name: /Superfluo/ }));
+    followNavigation(rerender);
+    expect(within(card).getByTestId("avoidability-purchases-total")).toHaveTextContent(money(20));
+    const picker = within(card).getByRole("combobox", { name: "Evitabilità di Latte intero 1L" });
+    expect(picker).toHaveValue("superfluo");
+    await user.selectOptions(picker, "essenziale");
+    expect(bodies).toEqual([
+      { target: "item", id: "r1-LATTE INTERO 1L", avoidability: "essenziale" },
+    ]);
+    // Il latte (2 × 1,49) lascia subito il superfluo.
+    expect(await within(card).findByTestId("avoidability-purchases-total")).toHaveTextContent(
+      money(17.02),
+    );
+    expect(within(card).queryByRole("link", { name: /Latte intero 1L/ })).toBeNull();
   });
 
   it("senza scontrini per i filtri lo dice e permette di toglierli", async () => {

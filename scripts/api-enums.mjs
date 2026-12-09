@@ -12,6 +12,7 @@ const ENUMS = {
   aiModes: "AiMode",
   sizeUnits: "SizeUnit",
   avoidabilities: "Avoidability",
+  bankAccountKinds: "BankAccountKind",
   // Enum dentro una proprietà: [schema, proprietà].
 };
 
