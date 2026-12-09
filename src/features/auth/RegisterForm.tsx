@@ -42,7 +42,7 @@ export function RegisterForm({ mockMode = false }: { mockMode?: boolean }) {
       const { needsEmailConfirmation } = await getAuthProvider().signUp(email, password, {
         // Prova del consenso (art. 7 GDPR): testo accettato e momento.
         consent_at: new Date().toISOString(),
-        consent_version: "2026-10",
+        consent_version: "2026-12",
       });
       if (needsEmailConfirmation) {
         setConfirmationSent(true);
