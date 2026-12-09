@@ -12,7 +12,8 @@ function matches(pathname: string, base: string) {
 }
 
 export function isGuestOnlyPath(pathname: string): boolean {
-  return GUEST_ONLY_PATHS.some((base) => matches(pathname, base));
+  // La landing "/" è solo per gli ospiti: chi ha una sessione va dritto alla dashboard.
+  return pathname === "/" || GUEST_ONLY_PATHS.some((base) => matches(pathname, base));
 }
 
 export function isProtectedPath(pathname: string): boolean {

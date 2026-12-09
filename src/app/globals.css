@@ -266,3 +266,121 @@
     stroke-dashoffset: 0;
   }
 }
+
+/* ---- Landing pubblica ---- */
+@layer components {
+  .land-aurora {
+    position: absolute;
+    inset: -10rem 0 auto 0;
+    height: 46rem;
+    z-index: -1;
+    background:
+      radial-gradient(
+        36rem 24rem at 15% 20%,
+        color-mix(in oklab, var(--brand) 28%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        32rem 22rem at 85% 10%,
+        color-mix(in oklab, var(--series-1) 22%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        28rem 20rem at 60% 80%,
+        color-mix(in oklab, var(--series-5) 12%, transparent),
+        transparent 70%
+      );
+    filter: blur(10px);
+    mask-image: linear-gradient(to bottom, black 60%, transparent);
+  }
+  .land-gradient-text {
+    background: linear-gradient(
+      100deg,
+      var(--brand),
+      color-mix(in oklab, var(--brand) 55%, var(--series-2)) 60%,
+      var(--series-5)
+    );
+    background-clip: text;
+    color: transparent;
+  }
+  .land-cta {
+    box-shadow: 0 12px 30px -12px color-mix(in oklab, var(--brand) 70%, transparent);
+  }
+  .land-card {
+    transition:
+      transform 250ms ease,
+      box-shadow 250ms ease;
+  }
+  .land-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 24px 50px -28px color-mix(in oklab, var(--brand) 55%, transparent);
+  }
+  /* Bordo a zig-zag dello scontrino di carta. */
+  .land-receipt {
+    overflow: hidden;
+    --zig: 10px;
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% /
+      var(--zig) 100%;
+  }
+  .land-scan {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3rem;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      color-mix(in oklab, var(--brand) 35%, transparent),
+      transparent
+    );
+    animation: land-scan 3.2s ease-in-out infinite;
+  }
+  .land-rise {
+    animation: land-rise 800ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .land-float {
+    animation: land-float 7s ease-in-out infinite;
+  }
+  .land-float-slow {
+    animation: land-float 9s ease-in-out -3s infinite;
+  }
+  /* Comparsa allo scroll solo dove il browser supporta le scroll-driven animations. */
+  @supports (animation-timeline: view()) {
+    .land-reveal {
+      animation: land-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .land-rise,
+    .land-float,
+    .land-float-slow,
+    .land-scan,
+    .land-reveal {
+      animation: none;
+    }
+    .land-card:hover {
+      transform: none;
+    }
+  }
+}
+
+@keyframes land-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@keyframes land-float {
+  50% {
+    translate: 0 -12px;
+  }
+}
+@keyframes land-scan {
+  0% {
+    translate: 0 -3rem;
+  }
+  100% {
+    translate: 0 22rem;
+  }
+}

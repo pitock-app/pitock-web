@@ -3,14 +3,16 @@ import { isGuestOnlyPath, isProtectedPath, safeRedirectPath } from "@/lib/auth/r
 
 describe("rotte e autenticazione", () => {
   it("protegge le pagine dell'app ma non login, registrazione e callback", () => {
-    for (const path of ["/", "/dashboard", "/add", "/receipts/1", "/settings/ai", "/onboarding"]) {
+    for (const path of ["/dashboard", "/add", "/receipts/1", "/settings/ai", "/onboarding"]) {
       expect(isProtectedPath(path)).toBe(true);
     }
-    for (const path of ["/login", "/register", "/auth/callback"]) {
+    for (const path of ["/", "/login", "/register", "/auth/callback"]) {
       expect(isProtectedPath(path)).toBe(false);
     }
     expect(isGuestOnlyPath("/login")).toBe(true);
     expect(isGuestOnlyPath("/loginx")).toBe(false);
+    expect(isGuestOnlyPath("/")).toBe(true);
+    expect(isGuestOnlyPath("/dashboard")).toBe(false);
   });
 
   it("accetta solo redirect interni", () => {
