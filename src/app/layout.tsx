@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
+import { SiteFooter } from "@/components/layout";
 import { it } from "@/lib/i18n/it";
 import { Providers } from "./providers";
 import "./globals.css";
@@ -36,7 +37,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="it" suppressHydrationWarning>
       <body className="min-h-dvh antialiased">
-        <Providers nonce={nonce}>{children}</Providers>
+        <Providers nonce={nonce}>
+          {children}
+          <SiteFooter />
+        </Providers>
       </body>
     </html>
   );

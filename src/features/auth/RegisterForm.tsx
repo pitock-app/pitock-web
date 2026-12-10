@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { getAuthProvider } from "@/lib/auth";
 import { it } from "@/lib/i18n/it";
+import { LEGAL_VERSION } from "@/lib/legal";
 import { registerSchema, type RegisterValues } from "./auth.schema";
 import { authErrorMessage } from "./auth-error-message";
 import { AuthCard } from "./AuthCard";
@@ -38,11 +39,14 @@ export function RegisterForm({ mockMode = false }: { mockMode?: boolean }) {
 
   const onSubmit = handleSubmit(async ({ email, password }) => {
     setFormError(null);
+    const now = new Date().toISOString();
     try {
       const { needsEmailConfirmation } = await getAuthProvider().signUp(email, password, {
-        // Prova del consenso (art. 7 GDPR): testo accettato e momento.
-        consent_at: new Date().toISOString(),
-        consent_version: "2026-12",
+        // Prova di ogni consenso (art. 7.1 GDPR): versione dei testi e momento.
+        consent_version: LEGAL_VERSION,
+        terms_accepted_at: now,
+        age_confirmed: true,
+        health_consent_at: now,
       });
       if (needsEmailConfirmation) {
         setConfirmationSent(true);
@@ -110,15 +114,21 @@ export function RegisterForm({ mockMode = false }: { mockMode?: boolean }) {
             error={errors.passwordConfirm?.message}
             {...register("passwordConfirm")}
           />
-          {(["terms", "health"] as const).map((name) => (
+          {(
+            [
+              ["terms", "/legal#termini"],
+              ["health", "/legal#privacy"],
+            ] as const
+          ).map(([name, href]) => (
             <div key={name} className="flex flex-col gap-1 text-sm">
               <label className="flex gap-2">
                 <input type="checkbox" className="mt-1" {...register(name)} />
                 <span>
-                  {t[name]}{" "}
-                  <Link href="/legal" target="_blank" className="underline underline-offset-4">
-                    {t.legal}
+                  {t[name].before}
+                  <Link href={href} target="_blank" className="underline underline-offset-4">
+                    {t[name].link}
                   </Link>
+                  {t[name].after}
                 </span>
               </label>
               {errors[name] && <p className="text-destructive">{errors[name].message}</p>}
@@ -132,6 +142,12 @@ export function RegisterForm({ mockMode = false }: { mockMode?: boolean }) {
           <Button type="submit" size="lg" className="h-11" disabled={isSubmitting || redirecting}>
             {isSubmitting || redirecting ? t.registering : t.register}
           </Button>
+          <p className="text-muted-foreground text-xs">
+            {t.registerNotice}{" "}
+            <Link href="/legal#privacy" target="_blank" className="underline underline-offset-4">
+              {t.privacyLink}
+            </Link>
+          </p>
         </form>
       )}
     </AuthCard>

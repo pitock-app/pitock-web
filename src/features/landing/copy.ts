@@ -148,10 +148,6 @@ const itCopy = {
     title: "Il prossimo scontrino non finisce nel cassetto.",
     text: "Accedi e inizia a vedere dove vanno davvero i tuoi soldi.",
   },
-  footer: {
-    legal: "Termini e privacy",
-    rights: "Pitock",
-  },
 };
 
 export type LandingCopy = typeof itCopy;
@@ -299,10 +295,6 @@ const enCopy: LandingCopy = {
   cta: {
     title: "Your next receipt won't end up in a drawer.",
     text: "Log in and start seeing where your money really goes.",
-  },
-  footer: {
-    legal: "Terms and privacy",
-    rights: "Pitock",
   },
 };
 

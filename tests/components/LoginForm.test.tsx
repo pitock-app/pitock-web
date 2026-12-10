@@ -66,3 +66,13 @@ describe("LoginForm", () => {
     expect(screen.getByText(/qualunque email e password/)).toBeInTheDocument();
   });
 });
+
+describe("LoginForm informativa", () => {
+  it("mostra il link all'informativa privacy", () => {
+    render(<LoginForm />);
+    expect(screen.getByRole("link", { name: "Informativa privacy" })).toHaveAttribute(
+      "href",
+      "/legal#privacy",
+    );
+  });
+});

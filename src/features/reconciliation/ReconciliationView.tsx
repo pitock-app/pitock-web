@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Landmark, Plus, Trash2, Upload } from "lucide-react";
 import { useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -71,6 +72,12 @@ export function ReconciliationView() {
           <CardTitle>{t.accountsTitle}</CardTitle>
           <p className="text-muted-foreground text-sm">{t.accountsDescription}</p>
           <p className="text-muted-foreground text-sm">{t.formatsHint}</p>
+          <p className="text-muted-foreground text-sm">
+            {it.aiNotice.reconciliation}{" "}
+            <Link href="/legal#uso" className="underline underline-offset-4">
+              {it.aiNotice.link}
+            </Link>
+          </p>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {accounts.isPending ? (

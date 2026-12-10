@@ -25,3 +25,10 @@ describe("Content Security Policy", () => {
     expect(nonces.size).toBe(50);
   });
 });
+
+describe("CSP connect-src", () => {
+  it("non ammette WebSocket di Supabase (Realtime non usato); ws: solo in sviluppo", () => {
+    expect(directive(contentSecurityPolicy("n", false), "connect-src")).not.toMatch(/wss?:/);
+    expect(directive(contentSecurityPolicy("n", true), "connect-src")).toContain(" ws:");
+  });
+});

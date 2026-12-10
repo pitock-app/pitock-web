@@ -32,7 +32,7 @@ export const it = {
     add: {
       title: "Aggiungi scontrino",
       description:
-        "Foto, file o inserimento manuale. I dati vengono letti da un modello di IA e possono contenere errori: controllali.",
+        "Foto, file o inserimento manuale. I dati letti dall'IA possono contenere errori: controllali.",
     },
     receipts: { title: "Scontrini", description: "Tutti i tuoi scontrini." },
     reconciliation: {
@@ -71,10 +71,22 @@ export const it = {
     accountMenu: "Menu account",
     retryEmail: "Riprova a caricare l'email",
     checkEmail: "Ti abbiamo inviato un'email: conferma l'indirizzo e poi accedi.",
-    terms: "Accetto i termini di servizio e ho letto l'informativa privacy.",
-    health:
-      "Acconsento al trattamento dei dati sanitari eventualmente presenti negli scontrini (es. farmacia), letti da un modello di IA.",
-    legal: "Termini e privacy",
+    terms: {
+      before: "Accetto i ",
+      link: "termini di servizio",
+      after: " e dichiaro di avere almeno 18 anni.",
+    },
+    health: {
+      before:
+        "Acconsento al trattamento dei dati sanitari eventualmente presenti negli scontrini (es. farmacia), letti da un modello di IA. ",
+      link: "Maggiori informazioni",
+      after: "",
+    },
+    registerNotice:
+      "Titolare: Michele Cocca. Usiamo email e password per creare il tuo account e fornirti il servizio. I dati sono conservati su Supabase (UE); scontrini, estratti e chat sono letti da provider di IA, anche fuori dall'UE con garanzie adeguate. Li conserviamo fino alla cancellazione dell'account. Puoi chiedere accesso, correzione e cancellazione quando vuoi.",
+    privacyLink: "Informativa privacy completa",
+    loginNotice: "Trattiamo email e password solo per farti accedere.",
+    loginPrivacyLink: "Informativa privacy",
     mockNotice: "Modalità demo: puoi accedere con qualunque email e password.",
     errors: {
       emailInvalid: "Inserisci un indirizzo email valido.",
@@ -465,6 +477,13 @@ export const it = {
       edited: "Modificata",
       entry: (date: string) => `Estrazione del ${date}`,
     },
+  },
+  aiNotice: {
+    add: "Le foto e i file che carichi vengono inviati a un provider di IA per essere letti.",
+    chat: "Le domande e i dati di spesa necessari alla risposta vanno a un provider di IA. Non inserire dati sanitari o di altre persone.",
+    reconciliation:
+      "I PDF e le descrizioni dei movimenti da classificare vanno a un provider di IA e possono contenere dati di altre persone.",
+    link: "Come usiamo l'IA",
   },
   capture: {
     tabsLabel: "Modo di inserimento",

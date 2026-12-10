@@ -18,7 +18,6 @@ function originOf(url: string | undefined): string {
  */
 export function contentSecurityPolicy(nonce: string, isDev: boolean): string {
   const supabase = originOf(env.NEXT_PUBLIC_SUPABASE_URL);
-  const supabaseRealtime = supabase.replace(/^http/, "ws");
   // Con il mock le chiamate verso l'API restano nel browser (MSW), ma partono comunque.
   const api = originOf(env.NEXT_PUBLIC_API_URL);
   return [
@@ -27,7 +26,7 @@ export function contentSecurityPolicy(nonce: string, isDev: boolean): string {
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' blob: data: ${supabase}`,
     "font-src 'self' data:",
-    `connect-src 'self' blob: data: ${api} ${supabase} ${supabaseRealtime}${isDev ? " ws:" : ""}`,
+    `connect-src 'self' blob: data: ${api} ${supabase}${isDev ? " ws:" : ""}`,
     `frame-src 'self' blob: ${supabase}`,
     // Service worker di MSW (solo in modalità mock) e worker creati da blob: (heic2any).
     "worker-src 'self' blob:",

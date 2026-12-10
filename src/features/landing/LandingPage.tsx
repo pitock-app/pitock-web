@@ -13,7 +13,7 @@ import {
   Sparkles,
   Tag,
 } from "lucide-react";
-import { Logo } from "@/components/layout";
+import { Logo, SiteFooter } from "@/components/layout";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { landingCopy, type LandingLang } from "./copy";
@@ -290,19 +290,7 @@ export function LandingPage({ lang }: { lang: LandingLang }) {
         </section>
       </main>
 
-      <footer className="border-t">
-        <div className="text-muted-foreground mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm">
-          <Logo size={24} />
-          <div className="flex gap-5">
-            <Link href="/legal" className="hover:text-foreground">
-              {t.footer.legal}
-            </Link>
-            <span>
-              © {new Date().getFullYear()} {t.footer.rights}
-            </span>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter lang={lang} />
     </div>
   );
 }

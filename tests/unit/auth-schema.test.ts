@@ -15,6 +15,12 @@ describe("schemi dei form di autenticazione", () => {
     ]);
   });
 
+  it("registrazione: rifiuta checkbox non spuntate", () => {
+    const base = { email: "a@b.it", password: "12345678", passwordConfirm: "12345678" };
+    expect(registerSchema.safeParse({ ...base, terms: false, health: true }).success).toBe(false);
+    expect(registerSchema.safeParse({ ...base, terms: true, health: false }).success).toBe(false);
+  });
+
   it("registrazione: password di almeno 8 caratteri e conferma uguale", () => {
     expect(
       registerSchema.safeParse({

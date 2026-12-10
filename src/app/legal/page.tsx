@@ -1,123 +1,228 @@
 import type { Metadata } from "next";
+import { LEGAL_UPDATED_AT, LEGAL_VERSION } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Termini e privacy" };
 
-/** Versione del testo: deve coincidere con `consent_version` in RegisterForm. */
-const LEGAL_VERSION = "2026-12";
-
 const OWNER = "Michele Cocca, Via Millefonti 26, 10128 Torino, Italia";
 const EMAIL = "michelecocca.mc@gmail.com";
+const GARANTE = "https://www.garanteprivacy.it";
 
-type Section = { id: string; title: string; paragraphs: string[] };
+type Table = { head: string[]; rows: string[][] };
+type Section = { id: string; title: string; paragraphs: string[]; table?: Table };
+
+const dateIt = new Date(`${LEGAL_UPDATED_AT}T12:00:00Z`).toLocaleDateString("it-IT", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const dateEn = new Date(`${LEGAL_UPDATED_AT}T12:00:00Z`).toLocaleDateString("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
 
 const privacyIt: Section[] = [
   {
     id: "privacy",
     title: "Informativa privacy",
     paragraphs: [
-      "Ultimo aggiornamento: 9 dicembre 2026.",
-      `Pitock ("noi", "l'app") raccoglie gli scontrini e i movimenti dei conti dell'utente, ne estrae i dati con un modello di intelligenza artificiale e mostra dove vanno i soldi. Titolare del trattamento è ${OWNER} (persona fisica). Questa informativa (artt. 13-14 GDPR) spiega quali dati raccogliamo, come li usiamo e quali scelte hai.`,
+      `Ultimo aggiornamento: ${dateIt} (versione ${LEGAL_VERSION}).`,
+      `Pitock raccoglie scontrini ed estratti conto caricati dall'utente, li fa leggere a un modello di intelligenza artificiale (IA) e mostra statistiche, previsioni, consigli e una chat sulle spese. Questa informativa (artt. 12-14 GDPR) spiega quali dati trattiamo, perché, per quanto tempo, con chi li condividiamo e come esercitare i tuoi diritti.`,
+      `Titolare del trattamento: ${OWNER} (persona fisica). Email: ${EMAIL}. Non c'è una PEC.`,
+      "Responsabile della protezione dei dati (DPO): non designato, perché non ricorrono i presupposti dell'art. 37 GDPR. Per qualsiasi questione sui dati scrivi al titolare.",
     ],
   },
   {
     id: "dati",
-    title: "1. Dati che raccogliamo",
+    title: "1. Quali dati raccogliamo e quando",
     paragraphs: [
-      "Solo i dati necessari a far funzionare l'app:",
-      "Account: indirizzo email e password, gestiti da Supabase Auth. La password non è mai salvata in chiaro.",
-      "Scontrini: le foto e i PDF che carichi, i dati estratti (esercente, data, importi, prodotti, categorie), gli scontrini inseriti a mano e le tue correzioni. Codici fiscali, nomi di persone e numeri di carte non vengono estratti.",
-      "Conti: i nomi dei conti che aggiungi e gli estratti conto che carichi (CSV, Excel, PDF, Markdown), con data, importo, descrizione e controparte di ogni movimento. Pitock non si collega alla banca e non chiede mai le credenziali bancarie.",
-      "Chat: le domande che fai sulle tue spese e le risposte.",
-      "Chiavi API: se usi una tua chiave di un provider di IA, la salviamo cifrata e la mostriamo solo con le ultime 4 cifre.",
-      "Registro dell'IA: per ogni chiamata al modello, operazione, modello, token, costo stimato ed esito.",
-      "Dati tecnici: log del server (indirizzo IP, richiesta, orario) per sicurezza e correzione degli errori.",
-      "Gli scontrini di farmacia o simili possono rivelare dati sulla salute (art. 9 GDPR): li trattiamo solo con il tuo consenso esplicito, dato alla registrazione.",
-      "Non raccogliamo identificativi pubblicitari, posizione o contatti. L'app Android usa la fotocamera solo quando scatti la foto di uno scontrino.",
+      "Registrazione (sito e app Android): email e password (gestite da Supabase Auth; la password non è salvata in chiaro), dichiarazione di avere almeno 18 anni, accettazione dei termini e consenso al trattamento dei dati sanitari, con data e versione del testo accettato. Ti inviamo una sola email di servizio: la conferma dell'indirizzo, senza strumenti di tracciamento.",
+      "Accesso: email e password; il fornitore dell'autenticazione tratta anche l'indirizzo IP per eseguire la richiesta.",
+      "Scontrini caricati: la foto o il PDF originale, i dati letti dall'IA (esercente, partita IVA, data, importi, prodotti, categorie) e le tue correzioni. I campi estratti non comprendono codici fiscali, nomi di persone o numeri di carta, ma il file originale che inviamo al provider IA può contenerli perché compaiono sul documento.",
+      "Inserimento manuale: i dati che scrivi (esercente, partita IVA, importi, note).",
+      "Estratti conto e classificazione: il nome dei conti che crei, il file caricato (CSV, Excel, PDF, Markdown) e, per ogni movimento, data, importo, descrizione e controparte. Per la classificazione inviamo al provider IA le descrizioni dei movimenti, dopo aver oscurato IBAN e numeri lunghi (12 cifre o più). Pitock non si collega alla banca e non chiede credenziali bancarie.",
+      "Chat: le tue domande e i dati di spesa necessari alla risposta sono inviati al provider IA. La conversazione non è salvata nel nostro database.",
+      "Impostazioni IA e chiave API: la scelta del provider e del modello e, se usi una tua chiave, la chiave stessa, salvata cifrata; nell'app se ne mostrano solo gli ultimi 4 caratteri.",
+      "Registro dell'uso dell'IA: per ogni chiamata, operazione, modello, token, costo stimato ed esito (senza il contenuto).",
+      "Esportazione e cancellazione: da Impostazioni › Account puoi scaricare i tuoi dati e cancellare l'account. L'esportazione («Scarica i miei dati») contiene scontrini e righe prodotto con i dati estratti (identificativo, data, esercente, totale, categoria, valutazione di evitabilità, fonte; per le righe: descrizione, quantità, prezzi, categoria, marca, formato). Per gli altri dati (per esempio estratti conto, impostazioni, registro IA) scrivi a " +
+        EMAIL +
+        ".",
+      "Dati tecnici: i log dell'applicazione non contengono l'indirizzo IP. L'IP compare nei log di piattaforma di Vercel e Supabase, che li usano per erogare il servizio e per sicurezza. Durata: periodi brevi stabiliti dai fornitori, attualmente circa 1 ora per Vercel e fino a 7 giorni per Supabase.",
+      "Non raccogliamo identificativi pubblicitari, posizione o contatti. L'app Android usa la fotocamera solo quando fotografi uno scontrino.",
     ],
+  },
+  {
+    id: "finalita",
+    title: "2. Finalità, basi giuridiche e conservazione",
+    paragraphs: [
+      "Gli scontrini di farmacia e simili possono rivelare dati sulla salute (art. 9 GDPR). Il trattamento di questi dati si basa sul tuo consenso esplicito, dato alla registrazione.",
+    ],
+    table: {
+      head: ["Finalità", "Dati", "Base giuridica", "Conservazione"],
+      rows: [
+        [
+          "Creare l'account e farti accedere",
+          "Email, password, IP (log del fornitore)",
+          "Contratto, art. 6.1.b",
+          "Fino alla cancellazione dell'account",
+        ],
+        [
+          "Leggere scontrini ed estratti, categorizzare, calcolare statistiche, previsioni e consigli, rispondere alla chat",
+          "File caricati, dati estratti, movimenti, domande della chat, impostazioni",
+          "Contratto, art. 6.1.b",
+          "Fino alla cancellazione dell'account (la chat non è salvata)",
+        ],
+        [
+          "Trattare eventuali dati sanitari presenti nei documenti",
+          "Dati sulla salute eventualmente presenti negli scontrini",
+          "Consenso esplicito, art. 9.2.a",
+          "Fino alla cancellazione dell'account o alla revoca del consenso",
+        ],
+        [
+          "Provare il consenso e l'accettazione dei termini",
+          "Versione, data, età dichiarata; registro `user_consents`",
+          "Legittimo interesse a poter dimostrare il consenso (art. 6.1.f; art. 7.1 GDPR)",
+          "Fino alla cancellazione dell'account",
+        ],
+        [
+          "Sicurezza del servizio, prevenzione degli abusi (limiti di richieste), correzione degli errori",
+          "Log tecnici, contatori di rate limit, registro IA",
+          "Legittimo interesse alla sicurezza e al buon funzionamento, art. 6.1.f: senza questi dati non potremmo proteggere il servizio e i tuoi dati",
+          "Contatori: cancellati dal job giornaliero dopo un'ora dalla scadenza. Log dei fornitori: circa 1 ora (Vercel), fino a 7 giorni (Supabase)",
+        ],
+        [
+          "Obblighi di legge",
+          "—",
+          "Art. 6.1.c: oggi non abbiamo obblighi di legge che richiedano la conservazione di questi dati",
+          "—",
+        ],
+        [
+          "Pulizia degli upload abbandonati",
+          "File e righe di upload mai completati",
+          "Contratto e sicurezza, art. 6.1.b e 6.1.f",
+          "Cancellati dal job giornaliero dopo un'ora",
+        ],
+      ],
+    },
   },
   {
     id: "uso",
-    title: "2. Come usiamo i dati",
+    title: "3. Come usiamo l'IA e le elaborazioni automatiche",
     paragraphs: [
-      "Lettura con l'IA: immagini e PDF degli scontrini, estratti conto in PDF, descrizioni dei movimenti (per assegnare categoria ed esercente) e domande alla chat vengono inviati a un modello di IA. Con la quota inclusa (Pitock AI) passano da OpenRouter, che li inoltra al provider del modello (per esempio Anthropic, OpenAI o Google). Con la tua chiave vanno al provider che hai scelto (Anthropic, OpenAI o OpenRouter), secondo i suoi termini. I risultati possono contenere errori e sono modificabili.",
-      "Archiviazione: dati e file stanno in un database PostgreSQL e in uno storage Supabase, separati per utente con Row-Level Security.",
-      "Statistiche: dashboard, previsioni e consigli sono calcolati dai tuoi dati e solo per te.",
-      "Email: solo email di servizio (conferma dell'indirizzo, reimpostazione della password), inviate tramite Supabase. Nessuna email promozionale.",
-      "Basi giuridiche: esecuzione del contratto per erogare il servizio (art. 6.1.b); consenso esplicito per i dati sulla salute (art. 9.2.a), revocabile in ogni momento scrivendoci o cancellando l'account; obblighi di legge e legittimo interesse alla sicurezza del servizio (art. 6.1.c e 6.1.f).",
+      "Con la quota inclusa (\"Pitock AI\") immagini, PDF, descrizioni dei movimenti e domande della chat vengono inviati ad Anthropic (modello Claude Haiku 4.5). Il provider e il modello possono cambiare: in quel caso aggiorniamo questa informativa. Con una tua chiave (BYOK) vanno direttamente al provider che scegli (Anthropic, OpenAI o OpenRouter), che li tratta secondo i propri termini. Quando la richiesta passa da OpenRouter, Pitock chiede di instradarla solo verso provider che non conservano i dati per l'addestramento (opzione data_collection: \"deny\").",
+      "Non usiamo i tuoi dati per addestrare modelli. Anthropic, OpenAI e Google, secondo i loro termini commerciali per l'uso via API, non usano i dati inviati via API per addestrare i modelli; tramite OpenRouter Pitock esclude i provider che lo fanno. Con la tua chiave valgono i termini del provider che hai scelto.",
+      "Categorizzazione, previsioni, statistiche e consigli di risparmio sono elaborazioni automatiche calcolate dai tuoi dati e mostrate solo a te: non sono decisioni basate unicamente su un trattamento automatizzato che producano effetti giuridici o incidano in modo analogo su di te (art. 22 GDPR). Non facciamo pubblicità né costruiamo profili per altri scopi. I risultati possono contenere errori e puoi correggerli.",
+      "Dati di terzi: scontrini ed estratti conto possono contenere nomi di persone o controparti di bonifici. Li riceviamo da te, che sei la fonte (art. 14 GDPR), e li trattiamo solo per darti il servizio. Carica solo documenti tuoi o di cui hai titolo.",
     ],
   },
   {
-    id: "fornitori",
-    title: "3. Servizi di terze parti",
+    id: "destinatari",
+    title: "4. Destinatari e trasferimenti fuori dallo SEE",
     paragraphs: [
-      "Per far funzionare l'app ci affidiamo a questi fornitori, che trattano i dati per nostro conto (responsabili del trattamento):",
-      "Supabase: database, file e autenticazione, nell'Unione Europea dove disponibile.",
-      "Vercel: hosting del sito e dell'API; l'API gira nell'Unione Europea (Francoforte).",
-      "Inngest: elaborazioni in background; riceve solo identificativi tecnici, non il contenuto degli scontrini.",
-      "OpenRouter e i provider di IA indicati sopra: lettura degli scontrini, degli estratti conto e risposte della chat. Conservazione dei dati e uso per l'addestramento dipendono dal provider che serve il modello: consulta le loro informative.",
-      "Google Play: distribuzione dell'app Android.",
-      "Alcuni fornitori hanno sede negli Stati Uniti: il trasferimento avviene in base al Data Privacy Framework UE-USA o alle clausole contrattuali tipo della Commissione europea. Ogni fornitore tratta i dati secondo la propria informativa.",
+      "Non vendiamo i dati. Li comunichiamo solo ai fornitori seguenti, che trattano i dati per nostro conto come responsabili del trattamento (art. 28 GDPR), salvo dove indicato.",
+      `Per ottenere copia delle garanzie di trasferimento (artt. 44-46 GDPR) scrivi a ${EMAIL}.`,
     ],
+    table: {
+      head: ["Fornitore", "Ruolo e dati", "Sede e garanzia"],
+      rows: [
+        [
+          "Supabase",
+          "Database, archivio dei file, autenticazione, invio delle email di conferma (SMTP predefinito)",
+          "Progetto nell'UE (Francoforte, eu-central-1). Clausole contrattuali tipo (SCC) per eventuali trasferimenti. Backup: copie gestite da Supabase, conservate fino a 7 giorni e poi sovrascritte",
+        ],
+        [
+          "Vercel",
+          "Hosting del sito e dell'API (funzioni API a Francoforte), log di piattaforma con IP",
+          "USA; EU-US Data Privacy Framework",
+        ],
+        [
+          "Inngest",
+          "Elaborazioni in background; riceve solo identificativi tecnici (id utente, id scontrino, provider, modello), non il contenuto dei documenti",
+          "USA; [[TODO: garanzia di trasferimento Inngest (SCC o DPF) da confermare]]",
+        ],
+        [
+          "Anthropic (quota inclusa, modello Claude Haiku 4.5)",
+          "Lettura dei documenti e risposte della chat",
+          "USA/Irlanda: Anthropic SCC (Anthropic Ireland per lo SEE)",
+        ],
+        [
+          "OpenRouter (provider che Pitock può usare)",
+          "Instrada file, descrizioni e domande al provider del modello, escludendo i provider che conservano i dati per l'addestramento (data_collection: \"deny\")",
+          "USA; SCC nel DPA di OpenRouter",
+        ],
+        [
+          "Provider scelto con la tua chiave (BYOK): Anthropic, OpenAI o OpenRouter",
+          "Lettura dei documenti e risposte della chat: lo scegli tu e li tratta secondo i propri termini, non come nostro responsabile",
+          "Come sopra",
+        ],
+      ],
+    },
   },
   {
-    id: "mai",
-    title: "4. Cosa non facciamo mai",
+    id: "conferimento",
+    title: "5. Conferimento obbligatorio e consenso sanitario",
     paragraphs: [
-      "Non usiamo i tuoi dati per pubblicità o profilazione.",
-      "Non vendiamo i tuoi dati personali.",
-      "Non usiamo strumenti di tracciamento né cookie di analisi.",
-      "Non usiamo i tuoi dati per addestrare modelli di IA.",
-    ],
-  },
-  {
-    id: "sicurezza",
-    title: "5. Sicurezza",
-    paragraphs: [
-      "Tutti i dati viaggiano in HTTPS. L'accesso al database è limitato da policy Row-Level Security: ogni utente vede solo i propri dati. I file sono privati e si aprono solo con link firmati a breve scadenza. Le chiavi API sono cifrate con AES-256-GCM. Nell'app Android la sessione è salvata nell'archivio sicuro del telefono.",
-    ],
-  },
-  {
-    id: "conservazione",
-    title: "6. Conservazione e cancellazione",
-    paragraphs: [
-      "Conserviamo i dati finché l'account è attivo. Puoi eliminare l'account e tutti i dati collegati, file compresi, in qualunque momento da Impostazioni › Account › Elimina account. La cancellazione è immediata e irreversibile, e non conserviamo copie di backup. I log tecnici restano per il tempo previsto dal fornitore di hosting.",
-      "Puoi scaricare tutti i tuoi dati in qualunque momento da Impostazioni › Account › Scarica i miei dati.",
+      "Email e password, dichiarazione di età, accettazione dei termini e consenso al trattamento dei dati sanitari sono obbligatori per registrarsi: se rifiuti, non puoi creare l'account né usare il servizio.",
+      `Puoi revocare il consenso sanitario in ogni momento cancellando l'account da Impostazioni › Account, oppure scrivendo a ${EMAIL}. La revoca non pregiudica la liceità del trattamento fatto prima (art. 7.3 GDPR).`,
     ],
   },
   {
     id: "diritti",
-    title: "7. I tuoi diritti",
+    title: "6. I tuoi diritti e come esercitarli",
     paragraphs: [
-      `Hai diritto di accesso, rettifica (anche correggendo gli scontrini nell'app), cancellazione, portabilità, limitazione e opposizione, e di revocare il consenso: scrivi a ${EMAIL}. Puoi anche presentare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).`,
+      "Hai diritto di accesso, rettifica, cancellazione, limitazione, portabilità e opposizione (artt. 15-22 GDPR) e di revocare il consenso.",
+      `In pratica: correggi i tuoi scontrini e le categorie nell'app; elimina l'account (e con esso tutti i dati) da Impostazioni › Account; scarica i dati da "Scarica i miei dati"; per tutto il resto scrivi a ${EMAIL}.`,
+      "Rispondiamo entro un mese dalla richiesta; il termine si può prorogare di due mesi se la richiesta è complessa o numerosa, e te lo comunichiamo (art. 12.3 GDPR). L'esercizio dei diritti è gratuito.",
+    ],
+  },
+  {
+    id: "reclamo",
+    title: "7. Reclamo",
+    paragraphs: [
+      "Puoi presentare reclamo al Garante per la protezione dei dati personali.",
+    ],
+  },
+  {
+    id: "conservazione",
+    title: "8. Cancellazione dell'account",
+    paragraphs: [
+      "Conserviamo tutti i dati fino alla cancellazione dell'account. La cancellazione dall'applicazione è immediata: elimina dati, file, registro dei consensi e registro IA. Copie di backup e log dei fornitori restano per il tempo previsto da loro: backup fino a 7 giorni (i dati cancellati possono restarvi fino a quella scadenza, poi vengono sovrascritti), log circa 1 ora (Vercel) e fino a 7 giorni (Supabase).",
+    ],
+  },
+  {
+    id: "sicurezza",
+    title: "9. Sicurezza",
+    paragraphs: [
+      "Applichiamo misure ragionevoli rispetto ai rischi: connessioni HTTPS; accesso al database limitato da regole Row-Level Security, così che ogni utente acceda ai propri dati; file privati, apribili solo con link firmati che durano 10 minuti (2 minuti per i link di caricamento); chiavi API cifrate; nell'app Android la sessione è nell'archivio sicuro del telefono. Nessun sistema è sicuro al 100%: se ci accorgiamo di una violazione che ti riguarda, ti avvisiamo come previsto dagli artt. 33-34 GDPR.",
     ],
   },
   {
     id: "minori",
-    title: "8. Minori",
+    title: "10. Minori",
     paragraphs: [
-      "Pitock è riservato ai maggiorenni. Non raccogliamo consapevolmente dati di minori.",
+      "Pitock è riservato a chi ha almeno 18 anni, come dichiari alla registrazione. Non raccogliamo consapevolmente dati di minori.",
     ],
   },
   {
     id: "cookie",
-    title: "9. Cookie",
+    title: "11. Cookie e archiviazione locale",
     paragraphs: [
-      "Solo cookie tecnici di sessione, necessari per l'accesso. Nessun cookie di profilazione o di analisi.",
+      "Usiamo solo cookie e archiviazione locale tecnici (sessione, tema, ordine delle card), senza analisi né tracciamento: per questo non c'è un banner. Dettagli nella cookie policy: /cookie.",
     ],
   },
   {
     id: "modifiche",
-    title: "10. Modifiche",
+    title: "12. Modifiche",
     paragraphs: [
-      "Possiamo aggiornare questa informativa. Le modifiche compaiono in questa pagina con la nuova data; se cambiano in modo rilevante i dati trattati, te lo segnaliamo nell'app.",
+      "Possiamo aggiornare questa informativa. Le modifiche compaiono in questa pagina con nuova data e versione; se cambiano in modo rilevante i dati trattati, te lo segnaliamo nell'app.",
     ],
   },
   {
     id: "contatti",
-    title: "11. Contatti",
-    paragraphs: [
-      `Per domande su questa informativa o per segnalare un problema di sicurezza: ${OWNER}, ${EMAIL}.`,
-    ],
+    title: "13. Contatti",
+    paragraphs: [`Domande o richieste: ${OWNER}, ${EMAIL}.`],
   },
 ];
 
@@ -126,106 +231,43 @@ const privacyEn: Section[] = [
     id: "privacy-en",
     title: "Privacy Policy",
     paragraphs: [
-      "Last updated: December 9, 2026. The Italian version above prevails in case of differences.",
-      `Pitock ("we", "the app") collects the user's receipts and bank account transactions, extracts their data with an artificial intelligence model and shows where the money goes. The data controller is ${OWNER} (a natural person). This policy explains what data we collect, how we use it and the choices you have.`,
+      `Last updated: ${dateEn} (version ${LEGAL_VERSION}). This is a summary translation: the Italian version above prevails. The Terms of Service are available in Italian only.`,
+      `Controller: ${OWNER} (natural person), email ${EMAIL}. No DPO has been appointed because the conditions of Art. 37 GDPR are not met.`,
     ],
   },
   {
     id: "data-en",
     title: "1. Data We Collect",
     paragraphs: [
-      "Only the data needed to run the app:",
-      "Account: email address and password, managed by Supabase Auth. The password is never stored in plain text.",
-      "Receipts: the photos and PDFs you upload, the extracted data (merchant, date, amounts, products, categories), receipts entered by hand and your corrections. Tax codes, people's names and card numbers are not extracted.",
-      "Accounts: the names of the accounts you add and the statements you upload (CSV, Excel, PDF, Markdown), with date, amount, description and counterparty of each transaction. Pitock never connects to your bank and never asks for bank credentials.",
-      "Chat: the questions you ask about your spending and the answers.",
-      "API keys: if you use your own AI provider key, we store it encrypted and only ever show its last 4 characters.",
-      "AI log: for each model call, the operation, model, tokens, estimated cost and outcome.",
-      "Technical data: server logs (IP address, request, time) for security and troubleshooting.",
-      "Pharmacy or similar receipts may reveal health data (GDPR Art. 9): we process it only with the explicit consent you give at sign-up.",
-      "We do not collect advertising identifiers, location or contacts. The Android app uses the camera only when you photograph a receipt.",
+      "Sign-up (web and Android): email, password, declaration of being at least 18, acceptance of the terms and consent to health data processing, with date and version. Login: email and password. Receipts: the uploaded photo or PDF, the data read by AI (merchant, VAT number, date, amounts, items, categories) and your corrections; the extracted fields do not include tax codes, people's names or card numbers, but the original file sent to the AI provider may contain them. Manual entry: what you type. Statements: account names, the uploaded file and, for each transaction, date, amount, description and counterparty; descriptions are sent to the AI provider after IBANs and long numbers are masked. Chat: your questions and the spending data needed to answer are sent to the AI provider; the conversation is not stored in our database. AI settings and API key: provider, model and, if you use your own key, the key stored encrypted (only its last 4 characters are shown). AI usage log: operation, model, tokens, estimated cost, outcome. Export and deletion: Settings › Account; the export contains receipts and line items with extracted data, other data on request by email.",
+      "Technical logs: our application logs contain no IP address. The IP appears in the platform logs of Vercel and Supabase. Retention: short periods set by the providers, currently about 1 hour for Vercel and up to 7 days for Supabase.",
     ],
   },
   {
     id: "use-en",
-    title: "2. How We Use Your Data",
+    title: "2. Purposes, Legal Bases and Retention",
     paragraphs: [
-      "AI processing: receipt images and PDFs, PDF statements, transaction descriptions (to assign category and merchant) and chat questions are sent to an AI model. With the included quota (Pitock AI) they go through OpenRouter, which forwards them to the model's provider (for example Anthropic, OpenAI or Google). With your own key they go to the provider you chose (Anthropic, OpenAI or OpenRouter), under its terms. Results may contain errors and can be edited.",
-      "Storage: data and files are kept in a Supabase PostgreSQL database and storage, isolated per user with Row-Level Security.",
-      "Statistics: dashboard, forecasts and tips are computed from your data, for you only.",
-      "Email: service emails only (address confirmation, password reset), sent through Supabase. No marketing emails.",
-      "Legal bases: performance of the contract to provide the service (Art. 6(1)(b)); explicit consent for health data (Art. 9(2)(a)), which you can withdraw at any time by writing to us or deleting your account; legal obligations and our legitimate interest in keeping the service secure (Art. 6(1)(c) and 6(1)(f)).",
+      "Providing the service (account, reading receipts and statements, statistics, forecasts, tips, chat): contract, Art. 6(1)(b). Health data possibly present in documents: explicit consent, Art. 9(2)(a). Proof of consent, service security and abuse prevention: legitimate interest, Art. 6(1)(f). We have no legal obligation requiring retention (Art. 6(1)(c) not relied on).",
+      "Retention: all your data until you delete your account (deletion from the app is immediate). Abandoned uploads and rate-limit counters are removed by a daily job. Backups: copies managed by Supabase are kept for up to 7 days and then overwritten; deleted data may remain in them until then. Provider logs: technical logs of infrastructure providers, which may contain the IP address, are kept for short periods set by the providers, currently about 1 hour for Vercel and up to 7 days for Supabase.",
+      "AI: with the included quota (Pitock AI) data is sent to Anthropic (Claude Haiku 4.5 model). The provider and model may change: if so, we update this notice. With your own key (BYOK) it goes to the provider you choose, under its terms. When a request goes through OpenRouter, Pitock asks for it to be routed only to providers that do not retain data for training (data_collection: \"deny\" option). We do not use your data to train models. Anthropic, OpenAI and Google, under their commercial API terms, do not use data sent via API to train models; through OpenRouter Pitock excludes providers that do. With your own key, the terms of the provider you chose apply. Categorisation, forecasts and tips are automated processing for your own use; there is no decision based solely on automated processing producing legal effects (Art. 22). Third-party data (names, counterparties) comes from you (Art. 14).",
     ],
   },
   {
     id: "providers-en",
-    title: "3. Third-Party Services",
+    title: "3. Recipients and Transfers",
     paragraphs: [
-      "We rely on these providers, which process data on our behalf (data processors):",
-      "Supabase: database, files and authentication, in the European Union where available.",
-      "Vercel: hosting of the website and the API; the API runs in the European Union (Frankfurt).",
-      "Inngest: background processing; it receives only technical identifiers, never receipt content.",
-      "OpenRouter and the AI providers listed above: reading receipts and statements, chat answers. Data retention and use for training depend on the provider serving the model: see their policies.",
-      "Google Play: distribution of the Android app.",
-      "Some providers are based in the United States: transfers rely on the EU-US Data Privacy Framework or the European Commission's standard contractual clauses. Each provider processes data under its own privacy policy.",
-    ],
-  },
-  {
-    id: "never-en",
-    title: "4. What We Never Do",
-    paragraphs: [
-      "We never use your data for advertising or profiling.",
-      "We never sell your personal data.",
-      "We use no tracking tools and no analytics cookies.",
-      "We never use your data to train AI models.",
-    ],
-  },
-  {
-    id: "security-en",
-    title: "5. Data Security",
-    paragraphs: [
-      "All data is transmitted over HTTPS. Database access is enforced by Row-Level Security policies: each user can only access their own data. Files are private and open only through short-lived signed links. API keys are encrypted with AES-256-GCM. In the Android app the session is kept in the phone's secure storage.",
-    ],
-  },
-  {
-    id: "retention-en",
-    title: "6. Data Retention & Deletion",
-    paragraphs: [
-      "We keep your data while your account is active. You can delete your account and all associated data, files included, at any time from Settings › Account › Delete account. Deletion is immediate and irreversible, and we keep no backup copies. Technical logs are kept for the period set by the hosting provider.",
-      "You can download all your data at any time from Settings › Account › Download my data.",
+      "Processors (Art. 28, DPA signed): Supabase (database, files, authentication, confirmation emails; EU project, Frankfurt, eu-central-1; SCC for any transfer); Vercel (hosting; API in Frankfurt; EU-US Data Privacy Framework); Inngest (USA; technical identifiers only; [[TODO: garanzia di trasferimento Inngest (SCC o DPF) da confermare]]); Anthropic (included quota, Claude Haiku 4.5; USA/Ireland, SCC); OpenRouter (USA; SCC; a provider Pitock may use, with training providers excluded). With BYOK the provider you choose processes data under its own terms. For a copy of the safeguards (Arts. 44-46) write to " +
+        EMAIL +
+        ".",
     ],
   },
   {
     id: "rights-en",
-    title: "7. Your Rights",
+    title: "4. Your Rights, Mandatory Data, Children",
     paragraphs: [
-      `You have the right to access, rectify (also by editing receipts in the app), erase, port, restrict and object, and to withdraw consent: write to ${EMAIL}. You can also lodge a complaint with the Italian Data Protection Authority (garanteprivacy.it).`,
-    ],
-  },
-  {
-    id: "children-en",
-    title: "8. Children",
-    paragraphs: ["Pitock is for adults only. We do not knowingly collect data from minors."],
-  },
-  {
-    id: "cookies-en",
-    title: "9. Cookies",
-    paragraphs: [
-      "Only technical session cookies, needed to sign in. No profiling or analytics cookies.",
-    ],
-  },
-  {
-    id: "changes-en",
-    title: "10. Changes to This Policy",
-    paragraphs: [
-      "We may update this policy. Changes appear on this page with a new date; if the data we process changes materially, we tell you in the app.",
-    ],
-  },
-  {
-    id: "contact-en",
-    title: "11. Contact",
-    paragraphs: [
-      `For questions about this policy or to report a security issue: ${OWNER}, ${EMAIL}.`,
+      `Providing the sign-up data and the health-data consent is mandatory: without it you cannot register. You can withdraw consent by deleting the account or writing to ${EMAIL}; withdrawal does not affect earlier processing (Art. 7(3)).`,
+      `You have the rights of Arts. 15-22 GDPR. Self-service: edit receipts, delete the account, download your data; otherwise write to ${EMAIL}. We reply within one month (extendable by two months if necessary), free of charge. You may lodge a complaint with the Italian Data Protection Authority.`,
+      "Pitock is for people aged 18 or over. We use only technical cookies and local storage, so there is no cookie banner: see /cookie. Security: HTTPS, Row-Level Security, private files with signed links valid 10 minutes, encrypted API keys. We may update this policy; changes appear here with a new date and version.",
     ],
   },
 ];
@@ -241,21 +283,70 @@ const terms: Section[] = [
     title: "Termini di servizio",
     paragraphs: [
       "Pitock raccoglie gli scontrini e gli estratti conto caricati dall'utente, ne estrae i dati con un modello di IA e mostra statistiche, previsioni e consigli di risparmio. Stime e consigli sono indicativi, basati solo sui dati caricati, e non sono consulenza finanziaria.",
-      "Il servizio è riservato a maggiorenni. L'utente carica solo scontrini ed estratti conto propri o di cui ha titolo e custodisce le proprie credenziali. Usando una propria chiave API accetta i termini del relativo provider e ne sostiene i costi.",
-      "Il servizio è al momento gratuito. Eventuali piani a pagamento saranno indicati in questa pagina prima della loro attivazione.",
+      "Il servizio è riservato a chi ha almeno 18 anni. L'utente carica solo scontrini ed estratti conto propri o di cui ha titolo e custodisce le proprie credenziali. Usando una propria chiave API accetta i termini del relativo provider e ne sostiene i costi.",
+      "Il servizio è al momento gratuito, senza pubblicità. Eventuali piani a pagamento saranno indicati in questa pagina prima della loro attivazione.",
       `Restano salvi i diritti del consumatore previsti dal Codice del Consumo (D.Lgs. 206/2005), compresa la garanzia di conformità dei servizi digitali. Legge italiana; foro del consumatore. Reclami: ${EMAIL}.`,
       "Il nome e il logo Pitock sono segni distintivi del titolare e non sono coperti dalla licenza del codice sorgente.",
     ],
   },
 ];
 
+function DataTable({ head, rows }: Table) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse text-left text-sm">
+        <thead>
+          <tr>
+            {head.map((h) => (
+              <th key={h} className="border-b px-2 py-2 font-semibold">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row[0]} className="align-top">
+              {row.map((cell) => (
+                <td key={cell} className="border-b px-2 py-2">
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function Sections({ sections }: { sections: Section[] }) {
-  return sections.map(({ id, title, paragraphs }) => (
+  return sections.map(({ id, title, paragraphs, table }) => (
     <section key={id} id={id} className="flex flex-col gap-3">
       <h2 className="text-xl font-semibold">{title}</h2>
       {paragraphs.map((text) => (
         <p key={text}>{text}</p>
       ))}
+      {id === "reclamo" && (
+        <p>
+          <a
+            href={GARANTE}
+            rel="noopener noreferrer"
+            target="_blank"
+            className="underline underline-offset-4"
+          >
+            {GARANTE}
+          </a>
+        </p>
+      )}
+      {id === "cookie" && (
+        <p>
+          <a href="/cookie" className="underline underline-offset-4">
+            Cookie policy
+          </a>
+        </p>
+      )}
+      {table && <DataTable {...table} />}
     </section>
   ));
 }

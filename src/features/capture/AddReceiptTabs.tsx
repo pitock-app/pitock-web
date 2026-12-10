@@ -1,6 +1,7 @@
 "use client";
 
 import { Camera, FileUp, PencilLine } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { it } from "@/lib/i18n/it";
@@ -35,6 +36,13 @@ export function AddReceiptTabs({ manual }: AddReceiptTabsProps) {
           {t.tabs.manual}
         </TabsTrigger>
       </TabsList>
+
+      <p className="text-muted-foreground -mt-3 text-xs">
+        {it.aiNotice.add}{" "}
+        <Link href="/legal#uso" className="underline underline-offset-4">
+          {it.aiNotice.link}
+        </Link>
+      </p>
 
       <TabsContent value="camera" className="flex flex-col gap-8">
         <CameraCapture />

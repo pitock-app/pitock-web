@@ -5,5 +5,6 @@ export { ErrorState } from "./ErrorState";
 export { Logo } from "./Logo";
 export { PageHeader } from "./PageHeader";
 export { Sidebar } from "./Sidebar";
+export { SiteFooter } from "./SiteFooter";
 export { ThemeToggle } from "./ThemeToggle";
 export { isNavItemActive, navItems, type NavItem } from "./nav-items";

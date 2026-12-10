@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { isApiError } from "@/lib/api/errors";
+import Link from "next/link";
 import { it } from "@/lib/i18n/it";
 import { cn } from "@/lib/utils";
 import { ChatChart } from "./ChatChart";
@@ -95,6 +96,12 @@ function ChatPanel() {
         <div className="flex flex-col gap-1">
           <DialogTitle>{t.title}</DialogTitle>
           <DialogDescription>{t.description}</DialogDescription>
+          <p className="text-muted-foreground text-xs">
+            {it.aiNotice.chat}{" "}
+            <Link href="/legal#uso" className="underline underline-offset-4">
+              {it.aiNotice.link}
+            </Link>
+          </p>
         </div>
         {entries.length > 0 && (
           <Button

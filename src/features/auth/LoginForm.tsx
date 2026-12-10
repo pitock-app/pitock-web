@@ -95,6 +95,12 @@ export function LoginForm({ next, mockMode = false }: LoginFormProps) {
         <Button type="submit" size="lg" className="h-11" disabled={isSubmitting || redirecting}>
           {isSubmitting || redirecting ? t.loggingIn : t.login}
         </Button>
+        <p className="text-muted-foreground text-xs">
+          {t.loginNotice}{" "}
+          <Link href="/legal#privacy" className="underline underline-offset-4">
+            {t.loginPrivacyLink}
+          </Link>
+        </p>
       </form>
     </AuthCard>
   );
