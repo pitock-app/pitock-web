@@ -17,6 +17,8 @@ export function authErrorMessage(error: unknown): string {
       return t.weakPassword;
     case "rate_limited":
       return t.rateLimited;
+    case "email_rate_limited":
+      return t.emailRateLimited;
     case "not_configured":
       return t.notConfigured;
     default:

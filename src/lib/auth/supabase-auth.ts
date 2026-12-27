@@ -19,7 +19,7 @@ export function mapSupabaseAuthError(error: { code?: string; status?: number }):
     email_exists: "user_exists",
     weak_password: "weak_password",
     over_request_rate_limit: "rate_limited",
-    over_email_send_rate_limit: "rate_limited",
+    over_email_send_rate_limit: "email_rate_limited",
   };
   const code =
     (error.code && byCode[error.code]) || (error.status === 429 ? "rate_limited" : "unknown");

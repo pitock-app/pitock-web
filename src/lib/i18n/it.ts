@@ -99,6 +99,7 @@ export const it = {
       userExists: "Esiste già un account con questa email.",
       weakPassword: "La password è troppo debole.",
       rateLimited: "Troppi tentativi. Riprova tra qualche minuto.",
+      emailRateLimited: "Stiamo ricevendo molte registrazioni. Riprova tra qualche minuto.",
       generic: "Non è stato possibile completare l'operazione. Riprova.",
       notConfigured: "L'autenticazione non è configurata: mancano le variabili di Supabase.",
     },

@@ -15,6 +15,7 @@ export type AuthErrorCode =
   | "user_exists"
   | "weak_password"
   | "rate_limited"
+  | "email_rate_limited"
   | "not_configured"
   | "unknown";
 
