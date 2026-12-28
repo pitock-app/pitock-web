@@ -66,6 +66,7 @@ export function LandingPage({ lang }: { lang: LandingLang }) {
                 ["#features", t.nav.features],
                 ["#privacy", t.nav.privacy],
                 ["#faq", t.nav.faq],
+                ["/whitepaper/index.html", t.nav.whitepaper],
               ] as const
             ).map(([href, label]) => (
               <a
