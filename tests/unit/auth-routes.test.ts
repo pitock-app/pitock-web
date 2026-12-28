@@ -6,7 +6,15 @@ describe("rotte e autenticazione", () => {
     for (const path of ["/dashboard", "/add", "/receipts/1", "/settings/ai", "/onboarding"]) {
       expect(isProtectedPath(path)).toBe(true);
     }
-    for (const path of ["/", "/login", "/register", "/auth/callback", "/legal", "/cookie"]) {
+    for (const path of [
+      "/",
+      "/login",
+      "/register",
+      "/auth/callback",
+      "/legal",
+      "/cookie",
+      "/whitepaper/index.html",
+    ]) {
       expect(isProtectedPath(path)).toBe(false);
     }
     expect(isGuestOnlyPath("/login")).toBe(true);

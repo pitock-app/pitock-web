@@ -14,6 +14,17 @@ if (isProductionBuild && env.NEXT_PUBLIC_API_MOCKING) {
 
 /** La Content Security Policy, con un nonce per richiesta, la imposta `src/proxy.ts`. */
 const nextConfig: NextConfig = {
+  /** Il dominio *.vercel.app del progetto non è più un indirizzo del sito: rimanda a pitock.app. */
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "pitock-web.vercel.app" }],
+        destination: "https://pitock.app/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

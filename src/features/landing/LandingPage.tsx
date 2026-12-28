@@ -79,6 +79,12 @@ export function LandingPage({ lang }: { lang: LandingLang }) {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
+            <a
+              href="/whitepaper/index.html"
+              className="text-muted-foreground hover:text-foreground px-1 text-xs font-semibold md:hidden"
+            >
+              {t.nav.whitepaper}
+            </a>
             <Link
               href={`/?lang=${other}`}
               hrefLang={other}
