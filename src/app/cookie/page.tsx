@@ -91,11 +91,11 @@ export default function CookiePage() {
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-semibold">Come cancellarli</h2>
         <p>
-          Esci dall&apos;account per eliminare il cookie di sessione. Dalle impostazioni del
-          browser puoi cancellare cookie e dati del sito (per localStorage, la voce «Dati dei
-          siti»). Se li cancelli dovrai accedere di nuovo e il tema e l&apos;ordine delle card
-          torneranno predefiniti. L&apos;app Android conserva la sessione nell&apos;archivio sicuro
-          del telefono e non usa cookie.
+          Esci dall&apos;account per eliminare il cookie di sessione. Dalle impostazioni del browser
+          puoi cancellare cookie e dati del sito (per localStorage, la voce «Dati dei siti»). Se li
+          cancelli dovrai accedere di nuovo e il tema e l&apos;ordine delle card torneranno
+          predefiniti. L&apos;app Android conserva la sessione nell&apos;archivio sicuro del
+          telefono e non usa cookie.
         </p>
         <p>Domande: {EMAIL}.</p>
       </section>

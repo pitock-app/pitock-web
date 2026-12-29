@@ -8,7 +8,9 @@ describe("AuthProvider Supabase", () => {
     expect(mapSupabaseAuthError({ code: "user_already_exists" }).code).toBe("user_exists");
     expect(mapSupabaseAuthError({ code: "weak_password" }).code).toBe("weak_password");
     expect(mapSupabaseAuthError({ status: 429 }).code).toBe("rate_limited");
-    expect(mapSupabaseAuthError({ code: "over_email_send_rate_limit" }).code).toBe("email_rate_limited");
+    expect(mapSupabaseAuthError({ code: "over_email_send_rate_limit" }).code).toBe(
+      "email_rate_limited",
+    );
     expect(mapSupabaseAuthError({ code: "boh" }).code).toBe("unknown");
   });
 

@@ -111,7 +111,7 @@ const privacyIt: Section[] = [
     id: "uso",
     title: "3. Come usiamo l'IA e le elaborazioni automatiche",
     paragraphs: [
-      "Con la quota inclusa (\"Pitock AI\") immagini, PDF, descrizioni dei movimenti e domande della chat vengono inviati ad Anthropic (modello Claude Haiku 4.5). Il provider e il modello possono cambiare: in quel caso aggiorniamo questa informativa. Con una tua chiave (BYOK) vanno direttamente al provider che scegli (Anthropic, OpenAI o OpenRouter), che li tratta secondo i propri termini. Quando la richiesta passa da OpenRouter, Pitock chiede di instradarla solo verso provider che non conservano i dati per l'addestramento (opzione data_collection: \"deny\").",
+      'Con la quota inclusa ("Pitock AI") immagini, PDF, descrizioni dei movimenti e domande della chat vengono inviati ad Anthropic (modello Claude Haiku 4.5). Il provider e il modello possono cambiare: in quel caso aggiorniamo questa informativa. Con una tua chiave (BYOK) vanno direttamente al provider che scegli (Anthropic, OpenAI o OpenRouter), che li tratta secondo i propri termini. Quando la richiesta passa da OpenRouter, Pitock chiede di instradarla solo verso provider che non conservano i dati per l\'addestramento (opzione data_collection: "deny").',
       "Non usiamo i tuoi dati per addestrare modelli. Anthropic, OpenAI e Google, secondo i loro termini commerciali per l'uso via API, non usano i dati inviati via API per addestrare i modelli; tramite OpenRouter Pitock esclude i provider che lo fanno. Con la tua chiave valgono i termini del provider che hai scelto.",
       "Categorizzazione, previsioni, statistiche e consigli di risparmio sono elaborazioni automatiche calcolate dai tuoi dati e mostrate solo a te: non sono decisioni basate unicamente su un trattamento automatizzato che producano effetti giuridici o incidano in modo analogo su di te (art. 22 GDPR). Non facciamo pubblicità né costruiamo profili per altri scopi. I risultati possono contenere errori e puoi correggerli.",
       "Dati di terzi: scontrini ed estratti conto possono contenere nomi di persone o controparti di bonifici. Li riceviamo da te, che sei la fonte (art. 14 GDPR), e li trattiamo solo per darti il servizio. Carica solo documenti tuoi o di cui hai titolo.",
@@ -149,7 +149,7 @@ const privacyIt: Section[] = [
         ],
         [
           "OpenRouter (provider che Pitock può usare)",
-          "Instrada file, descrizioni e domande al provider del modello, escludendo i provider che conservano i dati per l'addestramento (data_collection: \"deny\")",
+          'Instrada file, descrizioni e domande al provider del modello, escludendo i provider che conservano i dati per l\'addestramento (data_collection: "deny")',
           "USA; SCC nel DPA di OpenRouter",
         ],
         [
@@ -180,9 +180,7 @@ const privacyIt: Section[] = [
   {
     id: "reclamo",
     title: "7. Reclamo",
-    paragraphs: [
-      "Puoi presentare reclamo al Garante per la protezione dei dati personali.",
-    ],
+    paragraphs: ["Puoi presentare reclamo al Garante per la protezione dei dati personali."],
   },
   {
     id: "conservazione",
@@ -249,7 +247,7 @@ const privacyEn: Section[] = [
     paragraphs: [
       "Providing the service (account, reading receipts and statements, statistics, forecasts, tips, chat): contract, Art. 6(1)(b). Health data possibly present in documents: explicit consent, Art. 9(2)(a). Proof of consent, service security and abuse prevention: legitimate interest, Art. 6(1)(f). We have no legal obligation requiring retention (Art. 6(1)(c) not relied on).",
       "Retention: all your data until you delete your account (deletion from the app is immediate). Abandoned uploads and rate-limit counters are removed by a daily job. Backups: copies managed by Supabase are kept for up to 7 days and then overwritten; deleted data may remain in them until then. Provider logs: technical logs of infrastructure providers, which may contain the IP address, are kept for short periods set by the providers, currently about 1 hour for Vercel and up to 7 days for Supabase.",
-      "AI: with the included quota (Pitock AI) data is sent to Anthropic (Claude Haiku 4.5 model). The provider and model may change: if so, we update this notice. With your own key (BYOK) it goes to the provider you choose, under its terms. When a request goes through OpenRouter, Pitock asks for it to be routed only to providers that do not retain data for training (data_collection: \"deny\" option). We do not use your data to train models. Anthropic, OpenAI and Google, under their commercial API terms, do not use data sent via API to train models; through OpenRouter Pitock excludes providers that do. With your own key, the terms of the provider you chose apply. Categorisation, forecasts and tips are automated processing for your own use; there is no decision based solely on automated processing producing legal effects (Art. 22). Third-party data (names, counterparties) comes from you (Art. 14).",
+      'AI: with the included quota (Pitock AI) data is sent to Anthropic (Claude Haiku 4.5 model). The provider and model may change: if so, we update this notice. With your own key (BYOK) it goes to the provider you choose, under its terms. When a request goes through OpenRouter, Pitock asks for it to be routed only to providers that do not retain data for training (data_collection: "deny" option). We do not use your data to train models. Anthropic, OpenAI and Google, under their commercial API terms, do not use data sent via API to train models; through OpenRouter Pitock excludes providers that do. With your own key, the terms of the provider you chose apply. Categorisation, forecasts and tips are automated processing for your own use; there is no decision based solely on automated processing producing legal effects (Art. 22). Third-party data (names, counterparties) comes from you (Art. 14).',
     ],
   },
   {
