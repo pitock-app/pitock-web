@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { login } from "./helpers";
+import { login, openSection } from "./helpers";
 
 // Gli scontrini di esempio e gli handler MSW esistono solo in modalità mock.
 test.skip(!!process.env.E2E_BASE_URL, "Richiede la modalità mock (nessun backend reale).");
@@ -23,6 +23,7 @@ test("modifica del totale: la lista mostra il nuovo valore", async ({ page }) =>
   await expect(receiptItems(page)).toHaveCount(20);
   await openFirstReceipt(page);
 
+  await openSection(page, "Dati dello scontrino");
   const total = page.getByLabel("Totale", { exact: true });
   await expect(total).toBeVisible();
   await total.fill("123,45");
@@ -53,6 +54,7 @@ test("rilancio con un altro modello: nuova estrazione nello storico", async ({ p
   await expect(history).toHaveCount(2, { timeout: 15_000 });
   await expect(history.first()).toContainText("gpt-test-e2e");
   await expect(history.first()).toContainText("Corrente");
+  await openSection(page, "Dati dello scontrino");
   await expect(page.getByLabel("Totale", { exact: true })).toBeVisible();
 });
 
@@ -69,6 +71,7 @@ test("senza la chiave del provider scelto il rilancio fallisce con il motivo", a
   await expect(page.getByRole("link", { name: "Vai alle impostazioni" })).toBeVisible();
   // L'estrazione precedente resta e si può ancora correggere.
   await expect(page.getByTestId("extraction-history-item")).toHaveCount(1);
+  await openSection(page, "Dati dello scontrino");
   await expect(page.getByLabel("Totale", { exact: true })).toBeVisible();
 });
 
@@ -127,6 +130,7 @@ test("uno scontrino manuale non si rielabora", async ({ page }) => {
   await login(page, "/receipts?source=manual");
   await openFirstReceipt(page);
   await expect(page.getByText("Inserito a mano")).toBeVisible();
+  await openSection(page, "Dati dello scontrino");
   await expect(page.getByLabel("Esercente")).toBeVisible();
   await expect(page.getByRole("button", { name: "Rilancia estrazione" })).toHaveCount(0);
 });

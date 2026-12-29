@@ -344,6 +344,8 @@ export const it = {
     extracted: "Pronto",
     failed: "Errore",
   },
+  /** Esito della lettura di uno scontrino `extracted`. */
+  receiptReviews: { attention: "Da controllare", ok: "Pronto" },
   receiptSources: {
     camera: "Foto",
     file: "File",
@@ -393,6 +395,7 @@ export const it = {
   },
   receipt: {
     back: "Indietro",
+    summary: { byCategory: "Per categoria", noCategory: "Senza categoria" },
     loading: "Caricamento dello scontrino…",
     notFoundTitle: "Scontrino non trovato",
     notFoundDescription: "Lo scontrino non esiste o è stato eliminato.",
@@ -417,7 +420,19 @@ export const it = {
       title: "Dati dello scontrino",
       save: "Salva modifiche",
       saving: "Salvataggio…",
+      reextracting: "Rilancio estrazione…",
       saved: "Modifiche salvate.",
+      confirmed: "Dati confermati: lo scontrino è pronto.",
+      retryTitle: "Rilancio non riuscito",
+      retryDescription: "Le tue correzioni sono salvate e lo scontrino resta da controllare.",
+      retry: "Riprova",
+      itemsSummary: {
+        unitPriceOnly: (price: string) => `Prezzo unitario ${price}`,
+        unitPriceMissing: "Prezzo unitario non indicato",
+        vat: (rate: string) => `IVA ${rate}%`,
+        noAmount: "–",
+        newRow: "Nuova riga",
+      },
       lowConfidence: "Confidenza bassa: controlla con attenzione i dati estratti.",
       itemsTotalMismatch: (sum: string, total: string, difference: string) =>
         `La somma delle righe (${sum}) non coincide con il totale (${total}): differenza di ${difference}. Controlla che non manchino righe o che non ce ne siano di ripetute, oppure usa "Calcola totale dalle righe".`,

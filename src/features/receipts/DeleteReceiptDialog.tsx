@@ -49,7 +49,14 @@ export function DeleteReceiptDialog({ receiptId }: { receiptId: string }) {
         if (next) setError(null);
       }}
     >
-      <AlertDialogTrigger render={<Button variant="destructive" className="h-11" />}>
+      <AlertDialogTrigger
+        render={
+          <Button
+            variant="ghost"
+            className="bg-card text-destructive min-h-12 flex-[1_1_110px] rounded-[14px] text-base font-semibold"
+          />
+        }
+      >
         <Trash2 aria-hidden />
         {it.receipt.actions.delete}
       </AlertDialogTrigger>

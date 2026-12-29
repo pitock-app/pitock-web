@@ -249,7 +249,8 @@ export function parseReextractInput(
   body: Record<string, unknown> | null,
 ): MockReceipt["reextract"] | null {
   if (!body) return null;
-  const { provider, model, ...rest } = body;
+  const { provider, model, confirmCurrent, ...rest } = body;
+  if (confirmCurrent !== undefined && typeof confirmCurrent !== "boolean") return null;
   if (Object.keys(rest).length > 0) return null;
   if (provider !== undefined && !includes(aiProviders, provider)) return null;
   if (
@@ -261,6 +262,7 @@ export function parseReextractInput(
   return {
     ...(provider !== undefined ? { provider } : {}),
     ...(model !== undefined ? { model: model.trim() } : {}),
+    ...(confirmCurrent ? { confirmCurrent: true } : {}),
   };
 }
 

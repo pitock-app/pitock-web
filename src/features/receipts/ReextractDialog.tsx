@@ -82,8 +82,8 @@ export function ReextractDialog({
       <DialogTrigger
         render={
           <Button
-            variant="outline"
-            className="h-11"
+            variant="ghost"
+            className="bg-card min-h-12 flex-[1_1_180px] rounded-[14px] text-base font-semibold"
             disabled={disabled}
             // Resta raggiungibile da tastiera: il focus torna qui anche quando si disattiva.
             focusableWhenDisabled

@@ -4,13 +4,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, ArrowLeft, Loader2, Settings, UploadCloud } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { EmptyState, ErrorState, PageHeader } from "@/components/layout";
+import { EmptyState, ErrorState } from "@/components/layout";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiErrorMessage, isApiError, needsAiSettings, suggestsOwnKey } from "@/lib/api/errors";
 import { queryKeys } from "@/lib/api/query-keys";
 import type { components } from "@/lib/api/schema";
-import { formatDateTime } from "@/lib/format";
+import { formatCurrency, formatDateTime } from "@/lib/format";
 import { it } from "@/lib/i18n/it";
 import { useBack } from "@/lib/navigation";
 import { routes } from "@/lib/routes";
@@ -20,6 +20,9 @@ import { ExtractionForm } from "./ExtractionForm";
 import { ExtractionHistory } from "./ExtractionHistory";
 import { ExtractionMeta } from "./ExtractionMeta";
 import { useReceipt } from "./hooks/useReceipt";
+import { useSaveFlow } from "./hooks/useSaveFlow";
+import { CategorySummary } from "./CategorySummary";
+import { SectionTitle } from "./ios";
 import { merchantLabel } from "./lib/display";
 import { isPendingStatus } from "./lib/status";
 import { ReceiptViewer } from "./ReceiptViewer";
@@ -179,70 +182,117 @@ export function ReceiptDetailView({ id, edit = false }: { id: string; edit?: boo
     );
   }
 
-  const detail = receipt.data;
-  const { extraction } = detail;
-  const isManual = detail.receipt.source === "manual";
-  const pending = isPendingStatus(detail.receipt.status);
-  const canReextract =
-    !isManual && (detail.receipt.status === "extracted" || detail.receipt.status === "failed");
-  const purchasedAt = extraction?.purchasedAt ?? detail.receipt.createdAt;
-
   return (
     <>
       <BackLink />
-      <PageHeader
-        title={merchantLabel(extraction?.merchantName)}
-        description={formatDateTime(purchasedAt)}
-        actions={
-          <div className="flex flex-wrap gap-2" role="group" aria-label={t.actions.label}>
-            {!isManual && (
-              <ReextractDialog
-                receiptId={id}
-                disabled={!canReextract}
-                describedBy="reextract-unavailable"
-              />
-            )}
-            <DeleteReceiptDialog receiptId={id} />
-          </div>
-        }
-      />
-      <div className="-mt-4 mb-6 flex flex-wrap items-center gap-2">
-        <SourceBadge source={detail.receipt.source} />
-        <StatusBadge status={detail.receipt.status} />
-        {!isManual && !canReextract && (
-          <span id="reextract-unavailable" className="text-muted-foreground text-xs">
-            {t.actions.reextractUnavailable}
-          </span>
-        )}
-      </div>
+      <ReceiptDetailBody id={id} detail={receipt.data} edit={edit} />
+    </>
+  );
+}
 
-      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-        <section aria-labelledby="viewer-title" className="flex flex-col gap-3">
-          <h2 id="viewer-title" className="text-lg font-semibold">
-            {t.viewer.title}
-          </h2>
+function ReceiptDetailBody({
+  id,
+  detail,
+  edit,
+}: {
+  id: string;
+  detail: ReceiptDetail;
+  edit: boolean;
+}) {
+  const flow = useSaveFlow(id, detail);
+  const { extraction } = detail;
+  const isManual = detail.receipt.source === "manual";
+  const pending = isPendingStatus(detail.receipt.status);
+  const busy = flow.phase !== "idle";
+  const canReextract =
+    !isManual && (detail.receipt.status === "extracted" || detail.receipt.status === "failed");
+  const purchasedAt = extraction?.purchasedAt ?? detail.receipt.createdAt;
+  // Durante il rilancio avviato da "Salva modifiche" il form resta visibile, bloccato.
+  const showForm = extraction && (!pending || busy);
+
+  return (
+    <>
+      <div className="grid gap-9 pb-4 lg:grid-cols-2 lg:items-start lg:gap-x-8">
+        {/* Prima la foto; da 1024px sta a destra, fissa mentre si scorre. */}
+        <section
+          aria-labelledby="viewer-title"
+          className="flex min-w-0 flex-col gap-3.5 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+        >
+          <SectionTitle id="viewer-title">{t.viewer.title}</SectionTitle>
           <ReceiptViewer receipt={detail.receipt} fileUrl={detail.fileUrl} />
         </section>
 
-        <section aria-labelledby="extraction-title" className="flex flex-col gap-4">
-          <h2 id="extraction-title" className="text-lg font-semibold">
-            {t.extraction.title}
-          </h2>
+        <div className="flex min-w-0 flex-col gap-9 lg:col-start-1 lg:row-start-1">
+          <header className="flex flex-col">
+            <h1 className="mt-3 text-xl leading-[26px] font-semibold text-balance">
+              {merchantLabel(extraction?.merchantName)}
+            </h1>
+            <div className="text-muted-foreground mt-1 text-[15px]">
+              {formatDateTime(purchasedAt)}
+            </div>
+            <div className="mt-3 text-[44px] leading-[52px] font-bold tracking-tighter tabular-nums sm:text-[52px] sm:leading-[60px]">
+              {extraction?.total != null
+                ? formatCurrency(extraction.total, extraction.currency)
+                : it.receipts.noValue}
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <SourceBadge source={detail.receipt.source} />
+              <StatusBadge status={detail.receipt.status} review={extraction?.review} />
+              {!isManual && !canReextract && (
+                <span id="reextract-unavailable" className="text-muted-foreground text-xs">
+                  {t.actions.reextractUnavailable}
+                </span>
+              )}
+            </div>
+            <div className="mt-5 flex flex-wrap gap-2.5" role="group" aria-label={t.actions.label}>
+              {!isManual && (
+                <ReextractDialog
+                  receiptId={id}
+                  disabled={!canReextract || busy}
+                  describedBy="reextract-unavailable"
+                />
+              )}
+              <DeleteReceiptDialog receiptId={id} />
+            </div>
+          </header>
+          {extraction && <CategorySummary extraction={extraction} />}
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-9 lg:col-start-1 lg:row-start-2">
           <StatusNotice detail={detail} />
-          {extraction && !pending && (
-            <>
-              <ExtractionMeta extraction={extraction} usage={detail.usage} />
-              <ExtractionForm key={extraction.id} extraction={extraction} autoFocus={edit} />
-            </>
+          {flow.failure && (
+            <div role="alert">
+              <Notice tone="error" icon={AlertCircle} title={t.extraction.retryTitle}>
+                <p>{flow.failure}</p>
+                <p className="text-muted-foreground">{t.extraction.retryDescription}</p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-11 w-fit"
+                  onClick={() => void flow.retry()}
+                >
+                  {t.extraction.retry}
+                </Button>
+              </Notice>
+            </div>
           )}
+          {showForm && (
+            <ExtractionForm
+              key={extraction.id}
+              extraction={extraction}
+              autoFocus={edit}
+              onSave={flow.save}
+              phase={flow.phase}
+            />
+          )}
+          {extraction && !pending && (
+            <ExtractionMeta extraction={extraction} usage={detail.usage} />
+          )}
+          <ExtractionHistory receiptId={id} />
           {!extraction && !pending && detail.receipt.status !== "failed" && (
             <p className="text-muted-foreground text-sm">{t.extraction.noExtraction}</p>
           )}
-        </section>
-      </div>
-
-      <div className="mt-8">
-        <ExtractionHistory receiptId={id} />
+        </div>
       </div>
     </>
   );

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { login, openSettings, visibleUserEmail, E2E_EMAIL } from "./helpers";
+import { login, openSection, openSettings, visibleUserEmail, E2E_EMAIL } from "./helpers";
 
 /**
  * Percorso completo che non dipende dai dati finti: gira in modalità mock e contro il
@@ -50,6 +50,7 @@ test("inserimento, correzione, lista, dashboard, impostazioni ed eliminazione", 
   await expect(page).toHaveURL(/\/receipts\/[0-9a-f-]{36}$/);
 
   // Correzione del totale.
+  await openSection(page, "Dati dello scontrino");
   const total = page.getByLabel("Totale", { exact: true });
   await expect(total).toHaveValue("12,34");
   await total.fill("56,78");

@@ -26,3 +26,9 @@ export async function openSettings(page: Page, item = "Provider AI") {
     .click();
   await page.getByRole("menuitem", { name: item }).click();
 }
+
+/** Le sezioni del dettaglio partono chiuse: apre quella con il titolo dato (es. "Dati dello scontrino"). */
+export async function openSection(page: Page, title: string) {
+  const header = page.getByRole("button", { name: new RegExp(`^${title}`) });
+  if ((await header.getAttribute("aria-expanded")) === "false") await header.click();
+}

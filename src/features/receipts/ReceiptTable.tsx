@@ -71,7 +71,7 @@ export function ReceiptTable({ items }: { items: ReceiptListItem[] }) {
                 <SourceBadge source={item.source} />
               </td>
               <td className="px-3 py-2">
-                <StatusBadge status={item.status} />
+                <StatusBadge status={item.status} review={item.review} />
               </td>
             </tr>
           ))}

@@ -31,7 +31,7 @@ export function ReceiptCardList({ items }: { items: ReceiptListItem[] }) {
               </span>
               <span className="flex flex-wrap gap-1.5">
                 <SourceBadge source={item.source} />
-                <StatusBadge status={item.status} />
+                <StatusBadge status={item.status} review={item.review} />
               </span>
             </span>
             <ChevronRight className="text-muted-foreground size-4 shrink-0" aria-hidden />

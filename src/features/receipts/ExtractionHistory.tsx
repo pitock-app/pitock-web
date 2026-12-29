@@ -6,6 +6,7 @@ import { ErrorState } from "@/components/layout";
 import { formatCurrency, formatDateTime } from "@/lib/format";
 import { it } from "@/lib/i18n/it";
 import { useExtractions } from "./hooks/useReceipt";
+import { Disclosure, Group } from "./ios";
 import { providerLabel } from "./ExtractionMeta";
 import { merchantLabel } from "./lib/display";
 
@@ -35,15 +36,13 @@ export function ExtractionHistory({ receiptId }: { receiptId: string }) {
     content = <p className="text-muted-foreground text-sm">{t.empty}</p>;
   } else {
     content = (
-      <ol className="flex flex-col gap-2" data-testid="extraction-history">
+      <ol className="flex flex-col gap-3" data-testid="extraction-history">
         {history.data.items.map((extraction) => (
-          <li
-            key={extraction.id}
-            data-testid="extraction-history-item"
-            className="bg-card flex flex-col gap-1 rounded-lg border p-3 text-sm sm:flex-row sm:items-center sm:justify-between"
-          >
-            <div className="flex flex-col gap-0.5">
-              <span className="font-medium">{t.entry(formatDateTime(extraction.createdAt))}</span>
+          <li key={extraction.id} data-testid="extraction-history-item">
+            <Group className="flex flex-col gap-[5px] p-4 text-[15px] leading-[21px]">
+              <span className="text-base font-semibold">
+                {t.entry(formatDateTime(extraction.createdAt))}
+              </span>
               <span className="text-muted-foreground">
                 {[
                   it.receipt.extraction.methods[extraction.method],
@@ -53,19 +52,21 @@ export function ExtractionHistory({ receiptId }: { receiptId: string }) {
                   .filter(Boolean)
                   .join(" · ")}
               </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span>{merchantLabel(extraction.merchantName)}</span>
-              {extraction.total !== null && (
-                <span className="font-semibold tabular-nums">
-                  {formatCurrency(extraction.total, extraction.currency)}
-                </span>
-              )}
-              {extraction.isCurrent && (
-                <Badge className="bg-brand text-brand-foreground">{t.current}</Badge>
-              )}
-              {extraction.editedByUser && <Badge variant="outline">{t.edited}</Badge>}
-            </div>
+              <span className="flex justify-between gap-3">
+                <span>{merchantLabel(extraction.merchantName)}</span>
+                {extraction.total !== null && (
+                  <span className="font-semibold whitespace-nowrap tabular-nums">
+                    {formatCurrency(extraction.total, extraction.currency)}
+                  </span>
+                )}
+              </span>
+              <span className="mt-1.5 flex flex-wrap gap-2">
+                {extraction.isCurrent && (
+                  <Badge className="bg-brand text-brand-foreground">{t.current}</Badge>
+                )}
+                {extraction.editedByUser && <Badge variant="outline">{t.edited}</Badge>}
+              </span>
+            </Group>
           </li>
         ))}
       </ol>
@@ -73,11 +74,11 @@ export function ExtractionHistory({ receiptId }: { receiptId: string }) {
   }
 
   return (
-    <section aria-labelledby="extraction-history-title" className="flex flex-col gap-3">
-      <h2 id="extraction-history-title" className="text-lg font-semibold">
-        {t.title}
-      </h2>
+    <Disclosure
+      title={t.title}
+      badge={history.data ? String(history.data.items.length) : undefined}
+    >
       {content}
-    </section>
+    </Disclosure>
   );
 }

@@ -29,6 +29,8 @@ const extraction: Extraction = {
   notes: null,
   isCurrent: true,
   editedByUser: false,
+  userConfirmedAt: null,
+  review: "ok",
   createdAt: "2026-10-01T06:20:00.000Z",
   items: [
     {

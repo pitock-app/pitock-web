@@ -1,12 +1,12 @@
 "use client";
 
-import { ExternalLink, FileText, FileX, Maximize, PenLine, ZoomIn, ZoomOut } from "lucide-react";
+import { FileText, FileX, Maximize, PenLine, ZoomIn, ZoomOut } from "lucide-react";
 import { useState } from "react";
-import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { components } from "@/lib/api/schema";
 import { it } from "@/lib/i18n/it";
 import { cn } from "@/lib/utils";
+import { Group } from "./ios";
 import { safeFileUrl } from "./lib/file-url";
 
 type Receipt = components["schemas"]["Receipt"];
@@ -34,16 +34,17 @@ function Placeholder({
 
 function OpenFileLink({ url }: { url: string }) {
   return (
-    <a
-      href={url}
-      target="_blank"
-      rel="noopener noreferrer"
-      referrerPolicy="no-referrer"
-      className={cn(buttonVariants({ variant: "outline" }), "h-11")}
-    >
-      <ExternalLink aria-hidden />
-      {t.openFile}
-    </a>
+    <div className="border-border ml-4 flex border-t pr-4">
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        referrerPolicy="no-referrer"
+        className="text-tint focus-visible:ring-ring flex min-h-12 items-center rounded-md text-base hover:underline focus-visible:ring-2 focus-visible:outline-none"
+      >
+        {t.openFile}
+      </a>
+    </div>
   );
 }
 
@@ -56,52 +57,13 @@ function ImageViewer({ url }: { url: string }) {
   if (failed)
     return <Placeholder icon={FileX} title={t.imageError} description={t.unavailableDescription} />;
 
+  const zoomBtn =
+    "focus-visible:ring-ring flex h-12 w-11 items-center justify-center rounded-md text-2xl focus-visible:ring-2 focus-visible:outline-none disabled:opacity-40";
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t.title}>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          className="size-11"
-          aria-label={t.zoomOut}
-          disabled={zoomIndex === 0}
-          onClick={() => setZoomIndex((index) => Math.max(0, index - 1))}
-        >
-          <ZoomOut aria-hidden />
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          className="size-11"
-          aria-label={t.zoomIn}
-          disabled={zoomIndex === ZOOM_LEVELS.length - 1}
-          onClick={() => setZoomIndex((index) => Math.min(ZOOM_LEVELS.length - 1, index + 1))}
-        >
-          <ZoomIn aria-hidden />
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          className="size-11"
-          aria-label={t.zoomReset}
-          disabled={zoomIndex === 0}
-          onClick={() => setZoomIndex(0)}
-        >
-          <Maximize aria-hidden />
-        </Button>
-        <span className="text-muted-foreground text-sm tabular-nums" aria-live="polite">
-          {t.zoomLevel(Math.round(zoom * 100))}
-        </span>
-        <span className="ml-auto">
-          <OpenFileLink url={url} />
-        </span>
-      </div>
+    <Group>
       {/* Area scorrevole: con lo zoom l'immagine si esplora scorrendo, anche da tastiera. */}
       <div
-        className="bg-muted/40 focus-visible:ring-ring max-h-[70vh] overflow-auto rounded-xl border focus-visible:ring-2 focus-visible:outline-none"
+        className="bg-muted focus-visible:ring-ring h-[360px] overflow-auto focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
         tabIndex={0}
         role="region"
         aria-label={t.image}
@@ -111,27 +73,56 @@ function ImageViewer({ url }: { url: string }) {
         <img
           src={url}
           alt={t.image}
-          className={cn("block h-auto max-w-none", !loaded && "sr-only")}
+          className={cn("mx-auto block h-auto max-w-none", !loaded && "sr-only")}
           style={{ width: `${zoom * 100}%` }}
           onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
         />
       </div>
-    </div>
+      <div className="flex items-center py-1 pr-4 pl-1.5" role="group" aria-label={t.title}>
+        <button
+          type="button"
+          className={zoomBtn}
+          aria-label={t.zoomOut}
+          disabled={zoomIndex === 0}
+          onClick={() => setZoomIndex((i) => Math.max(0, i - 1))}
+        >
+          <ZoomOut aria-hidden className="size-5" />
+        </button>
+        <button
+          type="button"
+          className={zoomBtn}
+          aria-label={t.zoomIn}
+          disabled={zoomIndex === ZOOM_LEVELS.length - 1}
+          onClick={() => setZoomIndex((i) => Math.min(ZOOM_LEVELS.length - 1, i + 1))}
+        >
+          <ZoomIn aria-hidden className="size-5" />
+        </button>
+        <button
+          type="button"
+          className={zoomBtn}
+          aria-label={t.zoomReset}
+          disabled={zoomIndex === 0}
+          onClick={() => setZoomIndex(0)}
+        >
+          <Maximize aria-hidden className="size-[18px]" />
+        </button>
+        <span className="text-muted-foreground ml-auto text-[15px] tabular-nums" aria-live="polite">
+          {t.zoomLevel(Math.round(zoom * 100))}
+        </span>
+      </div>
+      <OpenFileLink url={url} />
+    </Group>
   );
 }
 
 function PdfViewer({ url }: { url: string }) {
   return (
-    <div className="flex flex-col gap-2">
+    <Group>
       {/* Sui telefoni il PDF incorporato spesso non si vede: si apre in una nuova scheda. */}
-      <div className="bg-muted/40 flex flex-col items-center gap-3 rounded-xl border border-dashed p-6 text-center md:hidden">
+      <div className="flex flex-col items-center gap-2 p-6 text-center md:hidden">
         <FileText className="text-muted-foreground size-8" aria-hidden />
         <p className="text-sm">{t.pdfMobile}</p>
-        <OpenFileLink url={url} />
-      </div>
-      <div className="hidden justify-end md:flex">
-        <OpenFileLink url={url} />
       </div>
       {/* Niente sandbox: il visualizzatore PDF del browser non funziona in un iframe isolato.
           L'URL è già limitato ai file firmati del nostro Storage (safeFileUrl). */}
@@ -139,9 +130,10 @@ function PdfViewer({ url }: { url: string }) {
         src={url}
         title={t.pdf}
         referrerPolicy="no-referrer"
-        className="hidden h-[70vh] w-full rounded-xl border bg-white md:block"
+        className="hidden h-[70vh] w-full bg-white md:block"
       />
-    </div>
+      <OpenFileLink url={url} />
+    </Group>
   );
 }
 

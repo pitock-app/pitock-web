@@ -3,6 +3,7 @@ import type { components } from "@/lib/api/schema";
 import { isLowConfidence } from "@/lib/extraction";
 import { formatNumber } from "@/lib/format";
 import { it } from "@/lib/i18n/it";
+import { Disclosure, Group } from "./ios";
 
 type Schemas = components["schemas"];
 
@@ -47,34 +48,32 @@ export function ExtractionMeta({
     if (extraction.keySource) rows.push([t.keySource, t.keySources[extraction.keySource]]);
   }
 
+  if (extraction.editedByUser) rows.push([t.correction, t.edited]);
+
   return (
-    <section aria-labelledby="extraction-meta-title" className="flex flex-col gap-3">
-      <h3 id="extraction-meta-title" className="sr-only">
-        {t.details}
-      </h3>
+    <Disclosure title={t.details}>
       {lowConfidence && (
         <p
-          className="flex items-start gap-2 rounded-lg border border-amber-600/40 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-100"
+          className="flex items-start gap-2 rounded-[14px] border border-amber-600/40 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-100"
           data-testid="low-confidence"
         >
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
           {t.lowConfidence}
         </p>
       )}
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-3">
-        {rows.map(([label, value]) => (
-          <div key={label} className="flex flex-col">
-            <dt className="text-muted-foreground text-xs">{label}</dt>
-            <dd className="font-medium break-all">{value}</dd>
-          </div>
-        ))}
-        {extraction.editedByUser && (
-          <div className="flex flex-col">
-            <dt className="text-muted-foreground text-xs">{t.correction}</dt>
-            <dd className="font-medium">{t.edited}</dd>
-          </div>
-        )}
-      </dl>
-    </section>
+      <Group>
+        <dl className="m-0">
+          {rows.map(([label, value]) => (
+            <div
+              key={label}
+              className="border-border ml-4 flex min-h-[52px] items-center gap-3 border-t pr-4 text-base first:border-t-0"
+            >
+              <dt>{label}</dt>
+              <dd className="text-muted-foreground m-0 ml-auto text-right break-all">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </Group>
+    </Disclosure>
   );
 }

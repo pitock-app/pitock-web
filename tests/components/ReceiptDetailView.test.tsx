@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { http } from "msw";
+import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ReceiptDetailView, ReceiptViewer } from "@/features/receipts";
 import { createMockAuthProvider } from "@/lib/auth/mock-auth";
@@ -161,6 +161,160 @@ describe("ReceiptDetailView", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "Scontrino non trovato" }),
     ).toBeInTheDocument();
+  });
+});
+
+const authHeaders = () => ({ Authorization: `Bearer ${createMockAccessToken(EMAIL)}` });
+
+async function getJson<T>(path: string): Promise<T> {
+  const response = await fetch(`http://api.test${path}`, { headers: authHeaders() });
+  return (await response.json()) as T;
+}
+
+/** Primo scontrino con file nello stato dato (giallo = attention, verde = ok). */
+async function receiptWith(review: "attention" | "ok"): Promise<string> {
+  const list = await getJson<Schemas["ReceiptList"]>("/v1/receipts?status=extracted&limit=100");
+  const found = list.items.find((i) => i.source !== "manual" && i.review === review);
+  if (!found) throw new Error(`nessuno scontrino ${review}`);
+  return found.id;
+}
+
+describe("salva → rilancia → verde", () => {
+  const reextractCalls = (calls: unknown[]) => calls.length;
+
+  function capture() {
+    const calls: { url: string; body: unknown }[] = [];
+    server.events.on("request:start", async ({ request }) => {
+      if (request.method !== "GET") {
+        calls.push({
+          url: `${request.method} ${new URL(request.url).pathname}`,
+          body: await request
+            .clone()
+            .json()
+            .catch(() => null),
+        });
+      }
+    });
+    return calls;
+  }
+
+  it("giallo → correzione → salva → rilancio → verde in dettaglio e in lista; l'utente vince", async () => {
+    const user = userEvent.setup();
+    const id = await receiptWith("attention");
+    const before = await getJson<Schemas["ReceiptDetail"]>(`/v1/receipts/${id}`);
+    expect(before.extraction?.review).toBe("attention");
+    const calls = capture();
+    renderWithQuery(<ReceiptDetailView id={id} />);
+
+    const total = await screen.findByLabelText("Totale");
+    await user.clear(total);
+    await user.type(total, "42,10");
+    await user.click(screen.getByRole("button", { name: "Salva modifiche" }));
+
+    await waitFor(() =>
+      expect(calls.map((c) => c.url)).toEqual([
+        expect.stringMatching(/^PATCH .*extractions/),
+        expect.stringMatching(/^POST .*reextract$/),
+      ]),
+    );
+    expect(calls[1]?.body).toEqual({ confirmCurrent: true });
+    // Il modello avrebbe dato un altro totale: resta quello dell'utente, ed è verde.
+    const after = await getJson<Schemas["ReceiptDetail"]>(`/v1/receipts/${id}`);
+    expect(after.extraction).toMatchObject({ total: 42.1, review: "ok" });
+    expect(after.extraction?.id).not.toBe(before.extraction?.id);
+    const list = await getJson<Schemas["ReceiptList"]>("/v1/receipts?status=extracted&limit=100");
+    expect(list.items.find((i) => i.id === id)?.review).toBe("ok");
+    expect(await screen.findByText("Pronto", { selector: "[data-review]" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Salva modifiche" })).toBeEnabled();
+    server.events.removeAllListeners();
+  });
+
+  it("una riga eliminata dall'utente non ricompare dopo il rilancio", async () => {
+    const user = userEvent.setup();
+    const id = await receiptWith("attention");
+    renderWithQuery(<ReceiptDetailView id={id} />);
+    await user.click(await screen.findByRole("button", { name: /^Righe/, expanded: false }));
+    const add = await screen.findByRole("button", { name: "Aggiungi riga" });
+    // Una riga nuova si apre subito: ne basta una alla volta.
+    await user.click(add);
+    await user.type(screen.getByLabelText("Descrizione"), "Pane");
+    await user.click(add);
+    await user.type(screen.getByLabelText("Descrizione"), "Latte");
+    // Pane (riga 1) viene tolta.
+    await user.click(
+      within(screen.getByRole("group", { name: "Riga 1" })).getByRole("button", {
+        expanded: false,
+      }),
+    );
+    await user.click(screen.getByRole("button", { name: "Rimuovi la riga 1" }));
+    await user.click(screen.getByRole("button", { name: "Salva modifiche" }));
+    await waitFor(async () => {
+      const after = await getJson<Schemas["ReceiptDetail"]>(`/v1/receipts/${id}`);
+      expect(after.extraction?.review).toBe("ok");
+      expect(after.items.map((i) => i.description)).toEqual(["Latte"]);
+    });
+  });
+
+  it("mostra Salvataggio… e poi Rilancio estrazione…, senza doppi invii", async () => {
+    const user = userEvent.setup();
+    const id = await receiptWith("attention");
+    let reextracts = 0;
+    server.use(
+      http.post("*/v1/receipts/:id/reextract", async () => {
+        reextracts += 1;
+        await new Promise((r) => setTimeout(r, 150));
+        return HttpResponse.json({ status: "uploaded" }, { status: 202 });
+      }),
+    );
+    renderWithQuery(<ReceiptDetailView id={id} />);
+    const save = await screen.findByRole("button", { name: "Salva modifiche" });
+    await user.dblClick(save);
+    expect(await screen.findByRole("button", { name: "Rilancio estrazione…" })).toBeDisabled();
+    await waitFor(() => expect(reextracts).toBe(1));
+  });
+
+  it("rilancio fallito: correzioni salvate, resta giallo, Riprova funziona", async () => {
+    const user = userEvent.setup();
+    const id = await receiptWith("attention");
+    server.use(
+      http.post(
+        "*/v1/receipts/:id/reextract",
+        () => HttpResponse.json({ error: { code: "INTERNAL", message: "boom" } }, { status: 500 }),
+        { once: true },
+      ),
+    );
+    renderWithQuery(<ReceiptDetailView id={id} />);
+    const total = await screen.findByLabelText("Totale");
+    await user.clear(total);
+    await user.type(total, "13,00");
+    await user.click(screen.getByRole("button", { name: "Salva modifiche" }));
+
+    expect(await screen.findByText("Rilancio non riuscito")).toBeInTheDocument();
+    const saved = await getJson<Schemas["ReceiptDetail"]>(`/v1/receipts/${id}`);
+    expect(saved.extraction).toMatchObject({ total: 13, review: "attention" });
+
+    await user.click(screen.getByRole("button", { name: "Riprova" }));
+    await waitFor(async () => {
+      const after = await getJson<Schemas["ReceiptDetail"]>(`/v1/receipts/${id}`);
+      expect(after.extraction).toMatchObject({ total: 13, review: "ok" });
+    });
+    expect(screen.queryByText("Rilancio non riuscito")).not.toBeInTheDocument();
+  });
+
+  it("scontrino già verde: salva e basta, nessun rilancio", async () => {
+    const user = userEvent.setup();
+    const id = await receiptWith("ok");
+    const calls = capture();
+    renderWithQuery(<ReceiptDetailView id={id} />);
+    const total = await screen.findByLabelText("Totale");
+    await user.clear(total);
+    await user.type(total, "20,00");
+    await user.click(screen.getByRole("button", { name: "Salva modifiche" }));
+    await waitFor(() =>
+      expect(calls.map((c) => c.url)).toEqual([expect.stringMatching(/^PATCH /)]),
+    );
+    expect(reextractCalls(calls.filter((c) => c.url.includes("reextract")))).toBe(0);
+    server.events.removeAllListeners();
   });
 });
 

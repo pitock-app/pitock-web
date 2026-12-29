@@ -24,6 +24,20 @@ type Schemas = components["schemas"];
 type Extraction = Schemas["ExtractionDetail"];
 type UsageCall = Schemas["UsageCall"];
 
+/** Come `reviewOf` del backend: giallo se la lettura chiede correzioni e l'utente non l'ha confermata. */
+export function mockReview(e: Omit<Extraction, "review">): Extraction["review"] {
+  if (e.method === "manual" || e.userConfirmedAt) return "ok";
+  const amounts = e.items.map((i) => i.amount).filter((a): a is number => a !== null);
+  const sum = amounts.length ? amounts.reduce((s, a) => s + a, 0) : null;
+  const mismatch = e.total !== null && sum !== null && Math.abs(sum - e.total) > 0.05;
+  const low = e.confidence !== null && e.confidence < 0.6;
+  return low || mismatch || !e.merchantName || e.total === null || !e.purchasedAt
+    ? "attention"
+    : "ok";
+}
+
+const reviewed = (e: Omit<Extraction, "review">): Extraction => ({ ...e, review: mockReview(e) });
+
 /** Tempi dell'elaborazione finta: "processing" dopo `startMs`, finita dopo `doneMs`. */
 const DEFAULT_TIMING = { startMs: 500, doneMs: 2500 };
 export const mockTiming = { ...DEFAULT_TIMING };
@@ -54,7 +68,7 @@ export type MockReceipt = {
   /** Esercente fisso per gli scontrini di esempio (indice in SAMPLE_MERCHANTS). */
   sampleMerchant?: number;
   /** Provider e modello chiesti dall'ultima rielaborazione. */
-  reextract?: { provider?: Provider; model?: string };
+  reextract?: { provider?: Provider; model?: string; confirmCurrent?: boolean };
   completedAt?: number;
 };
 
@@ -225,6 +239,21 @@ function resolveAiPlan(entry: MockReceipt): AiPlan {
   return { provider, model, keySource: "user" };
 }
 
+const FIELD_KEYS = new Set([
+  "merchantName",
+  "merchantBrand",
+  "merchantVat",
+  "merchantAddress",
+  "purchasedAt",
+  "currency",
+  "total",
+  "taxTotal",
+  "paymentMethod",
+  "category",
+  "avoidability",
+  "notes",
+]);
+
 function fakeExtraction(
   entry: MockReceipt,
   attempt: number,
@@ -256,13 +285,16 @@ function fakeExtraction(
     notes: null,
     isCurrent: true,
     editedByUser: false,
+    userConfirmedAt: null,
+    review: "ok",
     createdAt: new Date().toISOString(),
     items: [],
   };
 }
 
 /** Rende corrente una nuova estrazione; le precedenti restano nello storico. */
-export function addExtraction(entry: MockReceipt, extraction: Extraction) {
+export function addExtraction(entry: MockReceipt, raw: Extraction) {
+  const extraction = reviewed(raw);
   entry.history = [
     extraction,
     ...entry.history.map((item) => (item.isCurrent ? { ...item, isCurrent: false } : item)),
@@ -347,7 +379,8 @@ export function deleteMockItem(owner: string, id: string): boolean {
 }
 
 /** Sostituisce un'estrazione (es. dopo una correzione) mantenendo lo storico coerente. */
-export function replaceExtraction(entry: MockReceipt, extraction: Extraction) {
+export function replaceExtraction(entry: MockReceipt, raw: Extraction) {
+  const extraction = reviewed(raw);
   entry.history = entry.history.map((item) => (item.id === extraction.id ? extraction : item));
   if (entry.extraction?.id === extraction.id) entry.extraction = extraction;
 }
@@ -371,8 +404,15 @@ export function advance(entry: MockReceipt, now = Date.now()) {
         receiptId: receipt.id,
         createdAt: updatedAt,
       });
+    const confirm = entry.reextract?.confirmCurrent ? entry.extraction : undefined;
     const fail = (errorCode: string) => {
-      entry.receipt = { ...receipt, status: "failed", errorCode, updatedAt };
+      // Come il backend: con dati confermati lo scontrino resta `extracted` (giallo) con errorCode.
+      entry.receipt = {
+        ...receipt,
+        status: confirm ? "extracted" : "failed",
+        errorCode,
+        updatedAt,
+      };
     };
     let plan = QUOTA_EXCEEDED_FILE.test(filename)
       ? { errorCode: "PLATFORM_QUOTA_EXCEEDED" }
@@ -394,7 +434,21 @@ export function advance(entry: MockReceipt, now = Date.now()) {
       call(plan, true);
       fail("NOT_A_RECEIPT");
     } else {
-      const extraction = fakeExtraction(entry, entry.history.length, plan);
+      const fresh = fakeExtraction(entry, entry.history.length, plan);
+      // Le correzioni dell'utente vincono: campi e righe suoi, il modello completa i vuoti.
+      const extraction: Extraction = confirm
+        ? {
+            ...fresh,
+            ...Object.fromEntries(
+              Object.entries(confirm).filter(
+                ([k, v]) => FIELD_KEYS.has(k) && v !== null && v !== "",
+              ),
+            ),
+            items: confirm.items,
+            editedByUser: true,
+            userConfirmedAt: updatedAt,
+          }
+        : fresh;
       usageByExtraction.set(extraction.id, call(plan, true));
       addExtraction(entry, extraction);
       entry.receipt = { ...receipt, status: "extracted", errorCode: null, updatedAt };
@@ -464,6 +518,7 @@ export function toListItem(entry: MockReceipt): Schemas["ReceiptListItem"] {
     total: extraction?.total ?? null,
     currency: extraction?.currency ?? null,
     category: extraction?.category ?? null,
+    ...(receipt.status === "extracted" && extraction ? { review: extraction.review } : {}),
     createdAt: receipt.createdAt,
   };
 }
@@ -525,6 +580,8 @@ export function createManualReceipt(
     notes: input.notes ?? null,
     isCurrent: true,
     editedByUser: false,
+    userConfirmedAt: null,
+    review: "ok",
     createdAt,
     items: toItems(input.items),
   };
@@ -665,7 +722,7 @@ function seedReceipt(owner: string, index: number, now: number) {
     receiptId: entry.receipt.id,
     createdAt: createdAt.toISOString(),
   });
-  const extraction: Extraction = {
+  const extraction: Extraction = reviewed({
     ...fakeExtraction(entry, 0),
     merchantName: sample.name,
     category: sample.category,
@@ -677,7 +734,7 @@ function seedReceipt(owner: string, index: number, now: number) {
     confidence: index % 7 === 3 ? 0.45 : 0.92,
     createdAt: createdAt.toISOString(),
     items: toItems(items),
-  };
+  });
   usageByExtraction.set(extraction.id, usage);
   addExtraction(entry, extraction);
 }
