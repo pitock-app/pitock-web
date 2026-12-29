@@ -7,9 +7,11 @@ import {
 } from "@/features/dashboard/lib/dashboard-period";
 import {
   currentRange,
-  filtersFromSlider,
-  sliderMonths,
-  sliderValue,
+  filtersFromRange,
+  periodTitle,
+  quickRange,
+  shiftRange,
+  stepMonths,
 } from "@/features/dashboard/lib/dashboard-period";
 import { formatDayRange, formatPercentChange, formatPeriodKey } from "@/lib/format";
 
@@ -74,38 +76,60 @@ describe("periodo della dashboard", () => {
   });
 });
 
-describe("slider dei mesi", () => {
-  it("copre l'ultimo anno fino al mese in corso", () => {
-    const months = sliderMonths(now);
-    expect(months).toHaveLength(12);
-    expect(months[0]).toBe("2025-11");
-    expect(months[11]).toBe("2026-10");
+describe("barra del periodo", () => {
+  it("scorciatoie: gli ultimi mesi fino a quello in corso", () => {
+    expect(quickRange(1, now)).toEqual({ from: "2026-10-01", to: "2026-10-31" });
+    expect(quickRange(3, now)).toEqual({ from: "2026-08-01", to: "2026-10-31" });
+    expect(quickRange(12, now)).toEqual({ from: "2025-11-01", to: "2026-10-31" });
   });
 
-  it("posiziona i cursori sui preset e sui mesi interi", () => {
-    expect(sliderValue({ period: "this-month" }, now)).toEqual([11, 11]);
-    expect(sliderValue({ period: "last-month" }, now)).toEqual([10, 10]);
-    expect(sliderValue({ period: "last-12-months" }, now)).toEqual([0, 11]);
-    expect(sliderValue({ period: "custom", from: "2026-03-01", to: "2026-05-31" }, now)).toEqual([
-      4, 6,
-    ]);
-  });
-
-  it("non posiziona i cursori su date a metà mese o fuori dall'anno", () => {
-    expect(sliderValue({ period: "custom", from: "2026-03-05", to: "2026-05-31" }, now)).toBeNull();
-    expect(sliderValue({ period: "custom", from: "2024-01-01", to: "2026-05-31" }, now)).toBeNull();
-    expect(sliderValue({ period: "custom", from: "2026-03-01" }, now)).toBeNull();
-    expect(sliderValue({ period: "this-year" }, now)).toBeNull();
-  });
-
-  it("traduce i cursori in preset o in un intervallo di mesi interi", () => {
-    expect(filtersFromSlider([11, 11], now)).toEqual({ period: "this-month" });
-    expect(filtersFromSlider([10, 10], now)).toEqual({ period: "last-month" });
-    expect(filtersFromSlider([0, 11], now)).toEqual({ period: "last-12-months" });
-    expect(filtersFromSlider([4, 6], now)).toEqual({
-      period: "custom",
-      from: "2026-03-01",
-      to: "2026-05-31",
+  it("usa il periodo predefinito quando le date coincidono", () => {
+    expect(filtersFromRange(quickRange(1, now), now)).toEqual({ period: "this-month" });
+    expect(filtersFromRange(quickRange(12, now), now)).toEqual({ period: "last-12-months" });
+    expect(filtersFromRange({ from: "2026-09-01", to: "2026-09-30" }, now)).toEqual({
+      period: "last-month",
     });
+    expect(filtersFromRange({ from: "2026-05-01", to: "2026-07-31" }, now)).toEqual({
+      period: "custom",
+      from: "2026-05-01",
+      to: "2026-07-31",
+    });
+  });
+
+  it("le frecce spostano della durata del periodo, senza superare il mese in corso", () => {
+    expect(stepMonths({ from: "2026-05-01", to: "2026-07-31" }, -1, now)).toBe(-3);
+    expect(stepMonths({ from: "2026-05-01", to: "2026-07-31" }, 1, now)).toBe(3);
+    // Il passo avanti si accorcia per fermarsi al mese in corso (ottobre).
+    expect(stepMonths({ from: "2026-05-01", to: "2026-09-30" }, 1, now)).toBe(1);
+    expect(stepMonths({ from: "2026-10-01", to: "2026-10-31" }, 1, now)).toBe(0);
+    expect(stepMonths({ from: "2026-09-05", to: "2026-09-20" }, -1, now)).toBe(-1);
+    expect(stepMonths({ from: "2026-09-05" }, -1, now)).toBe(0);
+  });
+
+  it("sposta mesi interi e giorni scelti a mano", () => {
+    expect(shiftRange({ from: "2026-03-01", to: "2026-03-31" }, 1)).toEqual({
+      from: "2026-04-01",
+      to: "2026-04-30",
+    });
+    expect(shiftRange({ from: "2026-01-01", to: "2026-01-31" }, 1)).toEqual({
+      from: "2026-02-01",
+      to: "2026-02-28",
+    });
+    expect(shiftRange({ from: "2026-03-05", to: "2026-03-31" }, -1)).toEqual({
+      from: "2026-02-05",
+      to: "2026-02-28",
+    });
+    expect(shiftRange({ from: "2026-01-01", to: "2026-03-31" }, -3)).toEqual({
+      from: "2025-10-01",
+      to: "2025-12-31",
+    });
+  });
+
+  it("scrive il titolo del periodo", () => {
+    expect(periodTitle({ from: "2026-12-01", to: "2026-12-31" })).toBe("dicembre 2026");
+    expect(periodTitle({ from: "2026-10-01", to: "2026-12-31" })).toBe("Ott – Dic 2026");
+    expect(periodTitle({ from: "2025-10-01", to: "2026-03-31" })).toBe("Ott 2025 – Mar 2026");
+    expect(periodTitle({ from: "2026-12-05", to: "2026-12-20" })).toBe("5 – 20 dic 2026");
+    expect(periodTitle({ from: "2026-12-05" })).toBeNull();
   });
 });

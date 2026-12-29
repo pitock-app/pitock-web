@@ -55,8 +55,14 @@ for (const theme of THEMES) {
       await login(page);
       await applyTheme(page, theme);
       // Periodo ampio: il mese in corso può essere vuoto, qui servono KPI e grafici.
+      await page.getByRole("button", { name: /^Filtri/ }).click();
+      // Pannello aperto: contrasto e nomi dei controlli.
+      await expectNoViolations(page);
       await page.getByLabel("Dal", { exact: true }).fill("2025-01-01");
       await page.getByLabel("Al", { exact: true }).fill("2026-12-31");
+      await page.getByRole("button", { name: "Applica" }).click();
+      // Il puntatore resta dove era "Applica", sopra un grafico: via, o compare il suo tooltip.
+      await page.mouse.move(0, 0);
       await expect(page.getByTestId("dashboard-kpi-total")).toBeVisible();
       await expectNoViolations(page);
 

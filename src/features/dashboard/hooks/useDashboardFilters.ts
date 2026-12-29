@@ -37,15 +37,6 @@ export function useDashboardFilters() {
     const search = params.toString();
     router.replace(search ? `${pathname}?${search}` : pathname, { scroll: false });
   };
-  // Il selettore del periodo non conosce negozio e categoria: si conservano.
-  const setPeriod = (update: (previous: DashboardFilters) => DashboardFilters) => {
-    const { store, category } = latestFilters.current;
-    writeFilters({
-      ...update(latestFilters.current),
-      ...(store ? { store } : {}),
-      ...(category ? { category } : {}),
-    });
-  };
   const setDimensions = (next: DatasetFilters) => {
     const { store: _store, category: _category, ...period } = latestFilters.current;
     writeFilters({
@@ -55,5 +46,5 @@ export function useDashboardFilters() {
     });
   };
 
-  return { filters, setPeriod, setDimensions };
+  return { filters, setFilters: writeFilters, setDimensions };
 }

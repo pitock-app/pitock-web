@@ -1,7 +1,7 @@
 import { categories } from "@/lib/api/enums";
 import type { StatsQuery } from "@/lib/api/query-keys";
 import type { components } from "@/lib/api/schema";
-import { toRomeDateInput } from "@/lib/format";
+import { formatDayRange, formatPeriodKey, toRomeDateInput } from "@/lib/format";
 import {
   daysBetween,
   isDateInput,
@@ -112,56 +112,97 @@ export function periodKeys(range: DateRange, granularity: StatsQuery["granularit
   });
 }
 
-/** Mesi dello slider: l'ultimo anno, dal mese di un anno fa a quello in corso. */
-export const SLIDER_MONTHS = 12;
+const monthIndex = (day: string) => Number(day.slice(0, 4)) * 12 + Number(day.slice(5, 7)) - 1;
 
-/** Chiavi "YYYY-MM" dei mesi dello slider, dal più vecchio al mese in corso. */
-export function sliderMonths(now: Date = new Date()): string[] {
+/** Mesi di calendario toccati dall'intervallo, estremi compresi (almeno 1). */
+export function monthsSpanned({ from, to }: Required<DateRange>): number {
+  return Math.max(1, monthIndex(to) - monthIndex(from) + 1);
+}
+
+/** Vero se l'intervallo va dal primo all'ultimo giorno di uno o più mesi. */
+export function isWholeMonths({ from, to }: Required<DateRange>): boolean {
+  const [toYear, toMonth] = to.split("-").map(Number);
+  return from.endsWith("-01") && to === ymd(toYear, toMonth, lastDay(toYear, toMonth));
+}
+
+const hasBoth = (range: DateRange): range is Required<DateRange> =>
+  Boolean(range.from && range.to && range.from <= range.to);
+
+/** Ultimi `count` mesi fino al mese in corso compreso ("1 mese", "3 mesi", "6 mesi", "1 anno"). */
+export function quickRange(count: number, now: Date = new Date()): Required<DateRange> {
   const [year, month] = toRomeDateInput(now).split("-").map(Number);
-  return Array.from({ length: SLIDER_MONTHS }, (_, index) => {
-    const shifted = shiftMonth(year, month, index - (SLIDER_MONTHS - 1));
-    return ymd(shifted.year, shifted.month, 1).slice(0, 7);
-  });
+  const start = shiftMonth(year, month, 1 - count);
+  return { from: ymd(start.year, start.month, 1), to: ymd(year, month, lastDay(year, month)) };
 }
 
-function monthBounds(key: string): Required<DateRange> {
-  const [year, month] = key.split("-").map(Number);
-  return { from: ymd(year, month, 1), to: ymd(year, month, lastDay(year, month)) };
-}
-
-/**
- * Posizione dei due cursori per il periodo scelto. Null se il periodo non è fatto di mesi
- * interi dell'ultimo anno (es. date personalizzate a metà mese): allora valgono solo le date.
- */
-export function sliderValue(
-  filters: DashboardFilters,
-  now: Date = new Date(),
-): [number, number] | null {
-  if (isRangeInvalid(filters)) return null;
-  const range = currentRange(filters, now);
-  if (!range.from || !range.to) return null;
-  const months = sliderMonths(now);
-  const start = months.findIndex((key) => monthBounds(key).from === range.from);
-  const end = months.findIndex((key) => monthBounds(key).to === range.to);
-  return start === -1 || end === -1 || start > end ? null : [start, end];
-}
-
-/**
- * Periodo dai due cursori. Le selezioni che coincidono con un preset usano il preset, così il
- * mese in corso si confronta con lo stesso tratto del mese prima.
- */
-export function filtersFromSlider(
-  [start, end]: readonly [number, number],
-  now: Date = new Date(),
-): DashboardFilters {
-  const last = SLIDER_MONTHS - 1;
-  if (start === last && end === last) return { period: "this-month" };
-  if (start === last - 1 && end === last - 1) return { period: "last-month" };
-  if (start === 0 && end === last) return { period: "last-12-months" };
-  const months = sliderMonths(now);
+/** Periodo per le due date: se coincide con un periodo predefinito si usa quello. */
+export function filtersFromRange(range: DateRange, now: Date = new Date()): DashboardFilters {
+  for (const period of ["this-month", "last-month", "last-12-months", "this-year"] as const) {
+    const preset = resolvePeriod(period, {}, now);
+    if (preset.from === range.from && preset.to === range.to) return { period };
+  }
   return {
     period: "custom",
-    from: monthBounds(months[start]).from,
-    to: monthBounds(months[end]).to,
+    ...(range.from ? { from: range.from } : {}),
+    ...(range.to ? { to: range.to } : {}),
   };
+}
+
+/**
+ * Di quanti mesi spostano le frecce: la durata del periodo (almeno un mese). Avanti non supera
+ * mai il mese in corso, quindi il passo si accorcia; zero o meno vuol dire che non si può.
+ */
+export function stepMonths(range: DateRange, direction: -1 | 1, now: Date = new Date()): number {
+  if (!hasBoth(range)) return 0;
+  const size = monthsSpanned(range);
+  if (direction === -1) return -size;
+  return Math.min(size, monthIndex(toRomeDateInput(now)) - monthIndex(range.to));
+}
+
+/** Intervallo spostato di `delta` mesi (negativo = indietro), con i giorni limitati al mese. */
+export function shiftRange(range: Required<DateRange>, delta: number): Required<DateRange> {
+  const move = (day: string) => {
+    const [year, month, date] = day.split("-").map(Number);
+    return { ...shiftMonth(year, month, delta), date };
+  };
+  const from = move(range.from);
+  const to = move(range.to);
+  if (isWholeMonths(range)) {
+    return {
+      from: ymd(from.year, from.month, 1),
+      to: ymd(to.year, to.month, lastDay(to.year, to.month)),
+    };
+  }
+  return {
+    from: ymd(from.year, from.month, Math.min(from.date, lastDay(from.year, from.month))),
+    to: ymd(to.year, to.month, Math.min(to.date, lastDay(to.year, to.month))),
+  };
+}
+
+const shortMonth = (key: string) => {
+  const text = formatPeriodKey(key, "short");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
+
+/**
+ * Titolo del periodo: "Dicembre 2026" per un mese, "Ott – Dic 2026" per più mesi interi,
+ * "5 – 20 dic 2026" per giorni scelti a mano. Null se mancano le date.
+ */
+export function periodTitle(range: DateRange): string | null {
+  if (!hasBoth(range)) return null;
+  if (isWholeMonths(range)) {
+    const from = range.from.slice(0, 7);
+    const to = range.to.slice(0, 7);
+    if (from === to) return formatPeriodKey(to);
+    const [fromLabel, toLabel] = [shortMonth(from), shortMonth(to)];
+    // "Dic 26" → "Dic 2026": l'anno si scrive per intero.
+    const year = (key: string) => key.slice(0, 4);
+    const bare = (label: string) => label.replace(/\s?\d{2}$/, "");
+    return year(from) === year(to)
+      ? `${bare(fromLabel)} – ${bare(toLabel)} ${year(to)}`
+      : `${bare(fromLabel)} ${year(from)} – ${bare(toLabel)} ${year(to)}`;
+  }
+  return formatDayRange(range.from, range.to)
+    .replace("–", " – ")
+    .replace(/\s+–\s+/, " – ");
 }

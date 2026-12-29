@@ -5,7 +5,8 @@ import { HttpResponse, http } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DashboardView } from "@/features/dashboard";
 import {
-  filtersFromSlider,
+  filtersFromRange,
+  quickRange,
   serializeDashboardFilters,
 } from "@/features/dashboard/lib/dashboard-period";
 import type { components } from "@/lib/api/schema";
@@ -13,6 +14,12 @@ import { createMockAuthProvider } from "@/lib/auth/mock-auth";
 import { formatCurrency, toRomeDateInput } from "@/lib/format";
 import { server, setupMswServer } from "../helpers/msw-server";
 import { renderWithQuery } from "../helpers/render";
+
+/** Apre il pannello dei filtri dal pulsante in barra. */
+const openFilters = (user: ReturnType<typeof userEvent.setup>) =>
+  user.click(screen.getByRole("button", { name: /^Filtri/ }));
+const apply = (user: ReturnType<typeof userEvent.setup>) =>
+  user.click(screen.getByRole("button", { name: "Applica" }));
 
 type Stats = components["schemas"]["Stats"];
 type Dataset = components["schemas"]["StatsDataset"];
@@ -263,7 +270,11 @@ describe("DashboardView", () => {
     mockDataset({ current: dataset });
     const first = renderWithQuery(<DashboardView />);
     await screen.findByTestId("dashboard-kpi-total");
+    await openFilters(user);
     await user.selectOptions(screen.getByLabelText("Negozio"), "Lidl");
+    // Le scelte sono una bozza: l'URL non cambia finché non si preme "Applica".
+    expect(nav.router.replace).not.toHaveBeenCalled();
+    await apply(user);
     expect(nav.router.replace).toHaveBeenLastCalledWith(
       "/dashboard?period=custom&from=2026-09-01&to=2026-09-30&store=Lidl",
       { scroll: false },
@@ -274,7 +285,10 @@ describe("DashboardView", () => {
     renderWithQuery(<DashboardView />);
     expect(await screen.findByTestId("dashboard-kpi-total")).toHaveTextContent(money(15));
     expect(screen.getByTestId("dashboard-kpi-count")).toHaveTextContent("1");
+    expect(screen.getByRole("button", { name: "Filtri · 1" })).toBeInTheDocument();
+    await openFilters(user);
     await user.click(screen.getByRole("button", { name: "1 anno" }));
+    await apply(user);
     expect(nav.router.replace).toHaveBeenLastCalledWith(
       "/dashboard?period=last-12-months&store=Lidl",
       { scroll: false },
@@ -429,30 +443,22 @@ describe("DashboardView", () => {
     expect(await screen.findByTestId("dashboard-kpi-total")).toHaveTextContent(money(125));
   });
 
-  it("scrive il periodo scelto nella query string", async () => {
+  it("scrive il periodo scelto nella query string solo con Applica", async () => {
     const user = userEvent.setup();
     nav.search = new URLSearchParams();
     mockDataset({ current: dataset });
-    const first = renderWithQuery(<DashboardView />);
-    // Predefinito: questo mese, entrambi i cursori sull'ultimo mese.
-    const start = await screen.findByLabelText("Mese iniziale");
-    expect(start).toHaveAttribute("aria-valuenow", "11");
-    start.focus();
-    await user.keyboard("{Home}");
+    renderWithQuery(<DashboardView />);
+    await screen.findByTestId("dashboard-kpi-total");
+    await openFilters(user);
+    await user.click(screen.getByRole("button", { name: "1 anno" }));
+    expect(nav.router.replace).not.toHaveBeenCalled();
+    await apply(user);
     expect(nav.router.replace).toHaveBeenLastCalledWith("/dashboard?period=last-12-months", {
       scroll: false,
     });
-    // Dagli ultimi 12 mesi, il cursore finale indietro di un mese: intervallo di mesi interi.
-    nav.search = new URLSearchParams("period=last-12-months");
-    first.unmount();
-    renderWithQuery(<DashboardView />);
-    (await screen.findByLabelText("Mese finale")).focus();
-    await user.keyboard("{ArrowLeft}");
-    const expected = serializeDashboardFilters(filtersFromSlider([0, 10]));
-    expect(expected.get("period")).toBe("custom");
-    expect(nav.router.replace).toHaveBeenLastCalledWith(`/dashboard?${expected}`, {
-      scroll: false,
-    });
+    // Applica chiude il pannello e il focus torna al pulsante.
+    expect(screen.queryByRole("button", { name: "Applica" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Filtri/ })).toHaveFocus();
   });
 
   it("le scorciatoie scelgono gli ultimi mesi fino a quello in corso", async () => {
@@ -460,42 +466,132 @@ describe("DashboardView", () => {
     nav.search = new URLSearchParams();
     mockDataset({ current: dataset });
     renderWithQuery(<DashboardView />);
-    expect(await screen.findByRole("button", { name: "1 mese" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    await screen.findByTestId("dashboard-kpi-total");
+    await openFilters(user);
+    expect(screen.getByRole("button", { name: "1 mese" })).toHaveAttribute("aria-pressed", "true");
+    // La scorciatoia riempie "Dal" e "Al".
     await user.click(screen.getByRole("button", { name: "6 mesi" }));
+    const six = quickRange(6);
+    expect(screen.getByLabelText("Dal")).toHaveValue(six.from);
+    expect(screen.getByLabelText("Al")).toHaveValue(six.to);
+    expect(screen.getByRole("button", { name: "6 mesi" })).toHaveAttribute("aria-pressed", "true");
+    // Cambiare una data a mano deseleziona la scorciatoia.
+    fireEvent.change(screen.getByLabelText("Dal"), { target: { value: "2026-09-05" } });
+    expect(screen.getByRole("button", { name: "6 mesi" })).toHaveAttribute("aria-pressed", "false");
+    await user.click(screen.getByRole("button", { name: "6 mesi" }));
+    await apply(user);
     expect(nav.router.replace).toHaveBeenLastCalledWith(
-      `/dashboard?${serializeDashboardFilters(filtersFromSlider([6, 11]))}`,
+      `/dashboard?${serializeDashboardFilters(filtersFromRange(six))}`,
       { scroll: false },
     );
-    expect(screen.getByRole("button", { name: "6 mesi" })).toHaveAttribute("aria-pressed", "true");
-    await user.click(screen.getByRole("button", { name: "1 anno" }));
-    expect(nav.router.replace).toHaveBeenLastCalledWith("/dashboard?period=last-12-months", {
-      scroll: false,
-    });
   });
 
-  it("due date di fila non si cancellano a vicenda", async () => {
+  it("le frecce spostano il periodo della sua durata, senza superare il mese in corso", async () => {
+    const user = userEvent.setup();
+    nav.search = new URLSearchParams("period=custom&from=2026-09-01&to=2026-09-30");
+    mockDataset({ current: dataset });
+    const first = renderWithQuery(<DashboardView />);
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("settembre 2026");
+    await user.click(screen.getByRole("button", { name: "Mese precedente" }));
+    expect(nav.router.replace).toHaveBeenLastCalledWith(
+      "/dashboard?period=custom&from=2026-08-01&to=2026-08-31",
+      { scroll: false },
+    );
+    first.unmount();
+    // Due mesi: si sposta di due.
+    nav.search = new URLSearchParams("period=custom&from=2026-07-01&to=2026-08-31");
+    const second = renderWithQuery(<DashboardView />);
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Lug – Ago 2026");
+    await user.click(screen.getByRole("button", { name: "Mese precedente" }));
+    expect(nav.router.replace).toHaveBeenLastCalledWith(
+      "/dashboard?period=custom&from=2026-05-01&to=2026-06-30",
+      { scroll: false },
+    );
+    second.unmount();
+    // Sul mese in corso "Mese successivo" è disabilitata.
+    nav.search = new URLSearchParams();
+    renderWithQuery(<DashboardView />);
+    await screen.findByTestId("dashboard-kpi-total");
+    expect(screen.getByRole("button", { name: "Mese successivo" })).toBeDisabled();
+  });
+
+  it("mostra l'intervallo nel titolo quando non sono mesi interi", async () => {
+    nav.search = new URLSearchParams("period=custom&from=2026-09-05&to=2026-09-20");
+    mockDataset({ current: dataset });
+    renderWithQuery(<DashboardView />);
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("5 – 20 set 2026");
+  });
+
+  it("due date di fila si applicano insieme", async () => {
+    const user = userEvent.setup();
     nav.search = new URLSearchParams("period=custom");
     mockDataset({ current: dataset });
     renderWithQuery(<DashboardView />);
-    // L'URL (nav.search) non cambia: come subito dopo `router.replace`, prima del nuovo render.
+    await openFilters(user);
     fireEvent.change(screen.getByLabelText("Dal"), { target: { value: "2026-09-01" } });
     fireEvent.change(screen.getByLabelText("Al"), { target: { value: "2026-09-30" } });
+    await apply(user);
     expect(nav.router.replace).toHaveBeenLastCalledWith(
       "/dashboard?period=custom&from=2026-09-01&to=2026-09-30",
       { scroll: false },
     );
   });
 
-  it("segnala un intervallo personalizzato al contrario senza chiedere il periodo", async () => {
+  it("Togli i filtri riporta la bozza a un mese, senza negozio né categoria", async () => {
+    const user = userEvent.setup();
+    nav.search = new URLSearchParams(
+      "period=custom&from=2026-09-01&to=2026-09-30&store=Lidl&category=casa",
+    );
+    mockDataset({ current: dataset });
+    renderWithQuery(<DashboardView />);
+    await screen.findByRole("heading", { level: 1 });
+    expect(screen.getByRole("button", { name: "Filtri · 2" })).toBeInTheDocument();
+    await openFilters(user);
+    await user.click(
+      within(screen.getByRole("group", { name: "Filtri" })).getByRole("button", {
+        name: "Togli i filtri",
+      }),
+    );
+    expect(screen.getByRole("button", { name: "1 mese" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByLabelText("Negozio")).toHaveValue("");
+    expect(screen.getByLabelText("Categoria")).toHaveValue("");
+    await apply(user);
+    expect(nav.router.replace).toHaveBeenLastCalledWith("/dashboard", { scroll: false });
+  });
+
+  it("Esc e il clic fuori chiudono il pannello e scartano la bozza", async () => {
+    const user = userEvent.setup();
+    nav.search = new URLSearchParams();
+    mockDataset({ current: dataset });
+    renderWithQuery(<DashboardView />);
+    await screen.findByTestId("dashboard-kpi-total");
+    const trigger = screen.getByRole("button", { name: /^Filtri/ });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await user.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "1 mese" })).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "6 mesi" }));
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("button", { name: "Applica" })).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+    await user.click(trigger);
+    // La bozza di prima è stata scartata.
+    expect(screen.getByRole("button", { name: "1 mese" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(document.body);
+    expect(screen.queryByRole("button", { name: "Applica" })).not.toBeInTheDocument();
+    expect(nav.router.replace).not.toHaveBeenCalled();
+  });
+
+  it("segnala un intervallo al contrario nel pannello e blocca Applica", async () => {
+    const user = userEvent.setup();
     nav.search = new URLSearchParams("period=custom&from=2026-09-30&to=2026-09-01");
     const queries = mockDataset({ current: dataset });
     renderWithQuery(<DashboardView />);
+    await openFilters(user);
     expect(
       await screen.findByText("La data finale è prima di quella iniziale."),
     ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Applica" })).toBeDisabled();
     // Parte solo lo storico della previsione, non il periodo sbagliato.
     expect(queries.map((query) => query.get("from"))).not.toContain("2026-09-30");
   });

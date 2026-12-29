@@ -13,7 +13,6 @@ import { lastDay, shiftMonth, ymd } from "@/lib/period";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { DashboardSections } from "./DashboardSections";
-import { DimensionFilters } from "./DimensionFilters";
 import { ForecastCard } from "./ForecastCard";
 import { useDashboardFilters } from "./hooks/useDashboardFilters";
 import { useBankExpenses } from "./hooks/useBankExpenses";
@@ -32,7 +31,7 @@ import {
 import { FORECAST_HISTORY_MONTHS, forecastRange } from "./lib/forecast";
 import { useDashboardLayout } from "./lib/layout";
 import { dashboardView } from "./lib/view";
-import { PeriodPicker } from "./PeriodPicker";
+import { PeriodBar } from "./PeriodBar";
 
 const t = it.dashboard;
 
@@ -92,7 +91,7 @@ function toSpends(dataset: Dataset, filters: DatasetFilters) {
  * `GET /v1/stats/dataset`, così negozio e categoria filtrano ogni grafico allo stesso modo.
  */
 export function DashboardView() {
-  const { filters, setPeriod, setDimensions } = useDashboardFilters();
+  const { filters, setFilters, setDimensions } = useDashboardFilters();
   const { customized, reset: resetLayout } = useDashboardLayout();
   // Le date si calcolano al cambio di periodo, non a ogni render.
   const { range, query, keys, granularity, today, historyQuery } = useMemo(() => {
@@ -261,8 +260,8 @@ export function DashboardView() {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-start gap-3">
-          <PeriodPicker value={filters} onChange={setPeriod} />
+        <PeriodBar value={filters} stores={stores} onChange={setFilters} />
+        <div className="flex flex-wrap items-center gap-3 empty:hidden">
           <span
             role="status"
             className={cn(
@@ -284,12 +283,6 @@ export function DashboardView() {
             </Button>
           )}
         </div>
-        <DimensionFilters
-          stores={stores}
-          store={filters.store}
-          category={filters.category}
-          onChange={setDimensions}
-        />
       </div>
       {body()}
     </div>

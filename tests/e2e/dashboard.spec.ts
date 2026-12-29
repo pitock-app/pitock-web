@@ -67,38 +67,44 @@ test("i valori mostrati coincidono con quelli della risposta", async ({ page }) 
 test("il periodo e i filtri finiscono nell'URL e aggiornano i valori", async ({ page }) => {
   const responses = recordDatasets(page);
   await login(page, "/dashboard");
-  // Il mese in corso può essere vuoto (dipende dalla data): si aspetta solo il selettore.
-  await expect(page.getByLabel("Dal", { exact: true })).toBeVisible();
+  // Il mese in corso può essere vuoto (dipende dalla data): si aspetta solo la barra.
+  const filters = page.getByRole("button", { name: /^Filtri/ });
+  await expect(filters).toBeVisible();
 
-  // Le date personalizzate sono sempre disponibili, anche oltre l'anno dello slider.
+  // Le date personalizzate sono sempre disponibili; i dati cambiano solo con "Applica".
+  await filters.click();
   await page.getByLabel("Dal", { exact: true }).fill("2025-01-01");
   await page.getByLabel("Al", { exact: true }).fill("2026-12-31");
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await page.getByRole("button", { name: "Applica" }).click();
   await expect(page).toHaveURL(/period=custom&from=2025-01-01&to=2026-12-31$/);
   const dataset = await datasetFor(responses, "2025-01-01");
   await expectKpis(page, dataset);
 
   // Filtro per negozio: tutti i valori si ricalcolano e il filtro va nell'URL.
+  await filters.click();
   await page.getByLabel("Negozio").selectOption("Esselunga");
+  await page.getByRole("button", { name: "Applica" }).click();
   await expect(page).toHaveURL(/store=Esselunga/);
+  await expect(page.getByRole("button", { name: "Filtri · 1" })).toBeVisible();
   await expectKpis(page, {
     ...dataset,
     receipts: dataset.receipts.filter((r) => r.merchantName === "Esselunga"),
   });
-  await page
-    .getByRole("button", { name: /Togli i filtri/ })
-    .first()
-    .click();
-  await expect(page).not.toHaveURL(/store=/);
-
-  // Lo slider copre l'ultimo anno: cursori sul mese in corso, poi l'iniziale in fondo a sinistra.
-  const start = page.getByRole("slider", { name: "Mese iniziale" });
-  await start.focus();
-  await page.keyboard.press("End");
+  await page.getByRole("button", { name: "Filtri · 1" }).click();
+  await page.getByRole("button", { name: "Togli i filtri" }).click();
+  await page.getByRole("button", { name: "Applica" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
-  await start.focus();
-  await page.keyboard.press("Home");
+
+  // Gli ultimi 12 mesi dalle scorciatoie, poi le frecce tra i periodi.
+  await filters.click();
+  await page.getByRole("button", { name: "1 anno" }).click();
+  await page.getByRole("button", { name: "Applica" }).click();
   await expect(page).toHaveURL(/\/dashboard\?period=last-12-months$/);
   await expect(page.getByRole("heading", { name: "Spesa per mese" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Mese successivo" })).toBeDisabled();
+  await page.getByRole("button", { name: "Mese precedente" }).click();
+  await expect(page).toHaveURL(/period=custom&from=\d{4}-\d{2}-01&to=\d{4}-\d{2}-\d{2}$/);
 });
 
 test("senza scontrini invita ad aggiungere il primo", async ({ page }) => {
