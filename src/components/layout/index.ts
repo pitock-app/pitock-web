@@ -8,3 +8,4 @@ export { Sidebar } from "./Sidebar";
 export { SiteFooter } from "./SiteFooter";
 export { ThemeToggle } from "./ThemeToggle";
 export { isNavItemActive, navItems, type NavItem } from "./nav-items";
+export { AndroidIcon, AppleIcon, PLAY_STORE_URL } from "./store-icons";

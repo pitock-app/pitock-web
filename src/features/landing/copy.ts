@@ -25,8 +25,7 @@ const itCopy = {
       "Un'IA legge negozio, prodotti e prezzi. Tu vedi dove vanno i soldi, cosa potevi evitare e dove lo stesso prodotto costa meno.",
     primary: "Accedi",
     secondary: "Crea un account gratis",
-    stores: { android: "Scarica per Android", ios: "App Store", soon: "Soon" },
-    note: "Web app installabile · App Android · Tema chiaro e scuro",
+    stores: { get: "Scarica per", soon: "Soon" },
   },
   mock: {
     store: "Supermercato Centrale",
@@ -178,8 +177,7 @@ const enCopy: LandingCopy = {
       "AI reads the store, products and prices. You see where your money goes, what you could have skipped and where the same product costs less.",
     primary: "Log in",
     secondary: "Create a free account",
-    stores: { android: "Get it for Android", ios: "App Store", soon: "Soon" },
-    note: "Installable web app · Android app · Light and dark theme",
+    stores: { get: "Get it for", soon: "Soon" },
   },
   mock: {
     store: "Central Market",

@@ -16,6 +16,17 @@ describe("SiteFooter", () => {
     expect(nav).toHaveTextContent(`© ${new Date().getFullYear()} Pitock`);
   });
 
+  it("logo verso la home, app Android scaricabile e App Store disattivato", () => {
+    pathname.current = "/dashboard";
+    render(<SiteFooter />);
+    expect(screen.getByRole("link", { name: "Pitock" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Scarica per Android" })).toHaveAttribute(
+      "href",
+      "https://play.google.com/store/apps/details?id=app.pitock",
+    );
+    expect(screen.getByRole("button", { name: /App Store/ })).toBeDisabled();
+  });
+
   it("in inglese quando la landing passa lang", () => {
     pathname.current = "/";
     render(<SiteFooter lang="en" />);
